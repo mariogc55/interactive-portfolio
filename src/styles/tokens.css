@@ -26,6 +26,9 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --layout-gutter: clamp(1rem, 4vw, 2rem);
+  --section-space: clamp(3.5rem, 10vw, 8rem);
+  --touch-target-min: 2.75rem;
   --content-max-width: 72rem;
 
   --border-width: 1px;
