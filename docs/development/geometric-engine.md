@@ -13,6 +13,14 @@ RF-002 incorpora `pixi.js` **8.24.0**, release estable de la rama v8 y distribui
 
 El núcleo geométrico no depende de PixiJS. El adaptador traduce los modelos a `Graphics` y `Container` de PixiJS.
 
+## Corrección de posicionamiento
+
+La primera validación manual detectó que las figuras aparecían como un arco recortado en la esquina superior izquierda. La causa raíz era que el grupo raíz usaba el origen `(0, 0)` del stage PixiJS, que coincide con la esquina del canvas; los límites negativos de la composición quedaban fuera del framebuffer.
+
+El adaptador ahora posiciona el stage en el centro vertical y en el centro-derecha para contenedores de al menos 768 píxeles; en contenedores compactos lo centra horizontalmente. El `ResizeObserver` vuelve a calcular el anclaje cuando cambia el contenedor. Las figuras conservan coordenadas lógicas relativas al stage, sin depender de coordenadas globales ni del tamaño de un dispositivo concreto.
+
+La prueba E2E comprueba dimensiones CSS e internas del canvas, límites dentro de `GeometricScene`, ausencia de recortes y redimensionamiento entre viewports. La composición real fue comprobada en Chromium con canvas operativo.
+
 ## Primitivas y API
 
 Las primitivas disponibles son círculos, elipses, cuadrados, rectángulos, triángulos, polígonos regulares y segmentos de línea. Cada figura tiene un ID estable, transformación (`x`, `y`, `rotation`, `scaleX`, `scaleY`) y estilo (`fill`, `stroke`, `strokeWidth`, `opacity`, `visible`). Las composiciones pueden agrupar nodos mediante `GeometryGroup`.
