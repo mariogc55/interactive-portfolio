@@ -147,9 +147,9 @@
 
 @media (min-width: 64rem) {
   .intro {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.85fr);
+    grid-template-columns: minmax(33rem, 1.6fr) minmax(15rem, 1fr);
     align-items: center;
-    column-gap: clamp(1.5rem, 4vw, 3rem);
+    column-gap: var(--space-6);
   }
 
   .visualColumn {
