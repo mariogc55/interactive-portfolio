@@ -57,7 +57,9 @@ export function GeometricScene({
     const unsubscribeNavigation = eventBus?.subscribe(
       'navigation.section-confirmed',
       ({ sectionId }) => {
-        activityManager?.setSceneAvailable(sectionId === 'home');
+        if (!activityManager?.isDestroyed) {
+          activityManager?.setSceneAvailable(sectionId === 'home');
+        }
         if (sectionId !== 'home') {
           animationControlRef.current = undefined;
         }
@@ -90,14 +92,18 @@ export function GeometricScene({
         animationControlRef.current.pause();
       }
     });
-    activityManager?.setSceneAvailable(getInitialSection() === 'home');
+    if (!activityManager?.isDestroyed) {
+      activityManager?.setSceneAvailable(getInitialSection() === 'home');
+    }
     void manager.activate(getInitialSection()).catch(() => onRendererReady(false));
 
     return () => {
       unsubscribeNavigation?.();
       unsubscribeControl?.();
       unsubscribeActivity?.();
-      activityManager?.setSceneAvailable(false);
+      if (!activityManager?.isDestroyed) {
+        activityManager?.setSceneAvailable(false);
+      }
       animationControlRef.current = undefined;
       onRendererReady(false);
       void manager.dispose();

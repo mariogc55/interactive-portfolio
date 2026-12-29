@@ -47,6 +47,10 @@ export class ActivityVisibilityManager<Events extends ActivityEventMap> {
     return this.state;
   }
 
+  get isDestroyed(): boolean {
+    return this.state.destroyed;
+  }
+
   start(): void {
     this.assertAlive();
     this.scheduleInactivityCheck();

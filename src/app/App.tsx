@@ -20,14 +20,22 @@ export function App({ content: providedContent }: AppProps = {}) {
   const activityManager = useRef(
     new ActivityVisibilityManager<PortfolioEventMap>({ eventBus }),
   ).current;
+  const pendingDestroy = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined);
   const handleRendererReady = useCallback((ready: boolean) => setRendererReady(ready), []);
 
   useEffect(() => {
+    if (pendingDestroy.current !== undefined) {
+      globalThis.clearTimeout(pendingDestroy.current);
+      pendingDestroy.current = undefined;
+    }
     const controller = new BrowserActivityController({ eventBus, manager: activityManager });
     controller.start();
     return () => {
       controller.stop();
-      activityManager.destroy();
+      pendingDestroy.current = globalThis.setTimeout(() => {
+        activityManager.destroy();
+        pendingDestroy.current = undefined;
+      }, 0);
     };
   }, [activityManager, eventBus]);
 
