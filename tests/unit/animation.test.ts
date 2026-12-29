@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GsapAnimationAdapter } from '../../src/infrastructure/animation/gsap/gsap-animation-adapter';
 import type { AnimationTarget } from '../../src/core/animation/types';
+import { getContinuousRotationEnd } from '../../src/core/animation/continuous-rotation';
 
 const target = (): AnimationTarget => ({
   x: 0,
@@ -12,6 +13,12 @@ const target = (): AnimationTarget => ({
 });
 
 describe('GsapAnimationAdapter', () => {
+  it('ends a continuous turn at the initial orientation plus one full turn', () => {
+    const initialRotation = Math.PI / 4;
+
+    expect(getContinuousRotationEnd(initialRotation)).toBeCloseTo(Math.PI / 4 + Math.PI * 2);
+  });
+
   it('creates controlled timelines for transform properties', () => {
     const adapter = new GsapAnimationAdapter();
     const animated = target();

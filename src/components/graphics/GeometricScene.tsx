@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { EventBus } from '../../core/events/event-bus';
 import type { PortfolioEventMap } from '../../core/events/event-types';
+import { getContinuousRotationEnd } from '../../core/animation/continuous-rotation';
 import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
 import type { CursorInteractionState } from '../../core/interaction/cursor-types';
 import { SceneManager } from '../../core/scenes/scene-manager';
@@ -20,13 +21,6 @@ export type GeometricSceneProps = {
 export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationControlRef = useRef<AnimationControl | undefined>(undefined);
-  const [automaticAnimationPaused, setAutomaticAnimationPaused] = useState(false);
-  const [automaticAnimationAvailable, setAutomaticAnimationAvailable] = useState(
-    getInitialSection() === 'home',
-  );
-  const reducedMotion =
-    typeof window !== 'undefined' &&
-    (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -41,6 +35,10 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
       create: () =>
         createGeometricScene(container, onRendererReady, eventBus, (control) => {
           animationControlRef.current = control;
+          eventBus?.publish('animation.control-state-changed', {
+            available: Boolean(control),
+            paused: false,
+          });
         }),
     });
     for (const sectionId of ['profile', 'skills', 'projects']) {
@@ -50,55 +48,48 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
       });
     }
 
-    const unsubscribe = eventBus?.subscribe('navigation.section-confirmed', ({ sectionId }) => {
-      setAutomaticAnimationAvailable(sectionId === 'home');
-      setAutomaticAnimationPaused(false);
-      if (sectionId !== 'home') {
-        animationControlRef.current = undefined;
+    const unsubscribeNavigation = eventBus?.subscribe(
+      'navigation.section-confirmed',
+      ({ sectionId }) => {
+        if (sectionId !== 'home') {
+          animationControlRef.current = undefined;
+        }
+        eventBus?.publish('animation.control-state-changed', {
+          available: sectionId === 'home',
+          paused: false,
+        });
+        void manager.activate(sectionId).catch(() => onRendererReady(false));
+      },
+    );
+    const unsubscribeControl = eventBus?.subscribe('animation.control-requested', ({ action }) => {
+      if (action === 'pause') {
+        animationControlRef.current?.pause();
+      } else {
+        animationControlRef.current?.resume();
       }
-      void manager.activate(sectionId).catch(() => onRendererReady(false));
+      eventBus?.publish('animation.control-state-changed', {
+        available: Boolean(animationControlRef.current),
+        paused: action === 'pause',
+      });
     });
     void manager.activate(getInitialSection()).catch(() => onRendererReady(false));
 
     return () => {
-      unsubscribe?.();
+      unsubscribeNavigation?.();
+      unsubscribeControl?.();
       animationControlRef.current = undefined;
       onRendererReady(false);
       void manager.dispose();
     };
   }, [eventBus, onRendererReady]);
 
-  const toggleAutomaticAnimation = (): void => {
-    if (!automaticAnimationAvailable || reducedMotion) {
-      return;
-    }
-    if (automaticAnimationPaused) {
-      animationControlRef.current?.resume();
-      setAutomaticAnimationPaused(false);
-    } else {
-      animationControlRef.current?.pause();
-      setAutomaticAnimationPaused(true);
-    }
-  };
-
   return (
-    <div className={styles.sceneWrapper}>
-      <div
-        aria-hidden="true"
-        className={styles.scene}
-        data-testid="geometric-scene"
-        ref={containerRef}
-      />
-      <button
-        aria-pressed={automaticAnimationPaused}
-        className={styles.animationControl}
-        disabled={!automaticAnimationAvailable || reducedMotion}
-        onClick={toggleAutomaticAnimation}
-        type="button"
-      >
-        {automaticAnimationPaused ? 'Reanudar animación' : 'Pausar animación'}
-      </button>
-    </div>
+    <div
+      aria-hidden="true"
+      className={styles.scene}
+      data-testid="geometric-scene"
+      ref={containerRef}
+    />
   );
 }
 
@@ -172,7 +163,12 @@ function createGeometricScene(
           repeat: -1,
           onUpdate: () => renderer.renderFrame(),
           steps: [
-            { target: square, to: { rotation: Math.PI * 2 }, duration: 4, ease: 'power1.inOut' },
+            {
+              target: square,
+              to: { rotation: getContinuousRotationEnd(square.rotation) },
+              duration: 4,
+              ease: 'none',
+            },
             {
               target: triangle,
               to: { rotation: 0.12 },
