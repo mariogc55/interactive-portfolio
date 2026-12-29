@@ -67,4 +67,8 @@ Para revisar el sistema visual en las resoluciones E2E configuradas:
 npm run test:e2e
 ```
 
+## Gestión de contenido RF-029
+
+El contenido administrable se mantiene en [`src/content/`](./src/content/) con modelos estrictos y datos estáticos locales. La organización, los campos obligatorios y opcionales, la política de enlaces, la migración desde la fuente autorizada y el procedimiento de actualización están documentados en [`content-management.md`](./docs/development/content-management.md). Solo se conserva el contenido autorizado actualmente disponible; las categorías sin información permanecen vacías.
+
 La documentación técnica se encuentra en [`docs/`](./docs/).
