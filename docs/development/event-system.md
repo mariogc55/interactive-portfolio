@@ -33,6 +33,10 @@ El único contrato de integración real es:
 
 Los dominios de cursor, toque, teclado, scroll, redimensionamiento, visibilidad, escenas, animaciones, gráficos, audio, inactividad y configuración quedan documentados como extensiones futuras. No se crean contratos sin una integración concreta.
 
+## Integración RF-003/RF-031
+
+El `EventBus` también transporta los estados de cursor y las solicitudes/estados del control de animación. `CursorInteractionController` publica estados provenientes de Pointer Events; la navegación y `GeometricScene` consumen esos eventos sin acoplarse al DOM ni duplicar controladores.
+
 ## Política de distribución
 
 - Distribución síncrona.
