@@ -10,7 +10,13 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['src/**/*.{ts,tsx}', 'vite.config.ts'],
+    files: [
+      'src/**/*.{ts,tsx}',
+      'tests/**/*.{ts,tsx}',
+      'vite.config.ts',
+      'vitest*.ts',
+      'playwright.config.ts',
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       globals: {
