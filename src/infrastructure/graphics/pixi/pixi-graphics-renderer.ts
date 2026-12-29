@@ -1,4 +1,5 @@
 import { Application, Container, Graphics } from 'pixi.js';
+import type { AnimationTarget } from '../../../core/animation/types';
 import { validateGeometry } from '../../../core/geometry/validation';
 import type { GeometryNode, GeometryPrimitive } from '../../../core/geometry/types';
 
@@ -68,6 +69,56 @@ export class PixiGraphicsRenderer {
     }
 
     this.application.render();
+  }
+
+  renderFrame(): void {
+    this.application?.render();
+  }
+
+  getAnimatableTarget(id: string): AnimationTarget | undefined {
+    const displayObject = this.displayObjects.get(id);
+    if (!displayObject) {
+      return undefined;
+    }
+
+    return {
+      get x() {
+        return displayObject.x;
+      },
+      set x(value: number) {
+        displayObject.x = value;
+      },
+      get y() {
+        return displayObject.y;
+      },
+      set y(value: number) {
+        displayObject.y = value;
+      },
+      get rotation() {
+        return displayObject.rotation;
+      },
+      set rotation(value: number) {
+        displayObject.rotation = value;
+      },
+      get scaleX() {
+        return displayObject.scale.x;
+      },
+      set scaleX(value: number) {
+        displayObject.scale.x = value;
+      },
+      get scaleY() {
+        return displayObject.scale.y;
+      },
+      set scaleY(value: number) {
+        displayObject.scale.y = value;
+      },
+      get alpha() {
+        return displayObject.alpha;
+      },
+      set alpha(value: number) {
+        displayObject.alpha = value;
+      },
+    };
   }
 
   destroy(): void {
