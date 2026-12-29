@@ -25,7 +25,7 @@ Los registros de colecciones requieren identificadores estables. Los campos espe
 | `ExternalLink`      | `id`, `label`, `href`, `kind`                                         | —                                                                     |
 | `MediaResource`     | `id`, `kind`, `src` y `alt` para imágenes, o `label` para audio/video | —                                                                     |
 
-Las categorías todavía no proporcionadas se representan como colecciones vacías. No se deben rellenar con datos ficticios ni mostrarse como secciones definitivas.
+Las categorías sin información autorizada se representan como colecciones vacías. Actualmente formación y experiencia permanecen vacías; el correo de contacto tampoco se almacena hasta confirmar su vigencia. No se deben rellenar con datos ficticios ni mostrarse como secciones definitivas.
 
 ## Actualizar información personal
 
@@ -47,6 +47,19 @@ Las categorías todavía no proporcionadas se representan como colecciones vací
 
 No insertar HTML desde el contenido ni usar `dangerouslySetInnerHTML`. Los enlaces externos admitidos son HTTPS y correo `mailto:` según su tipo; se rechazan protocolos ejecutables o URL malformadas. Las referencias multimedia son rutas o URL declaradas en datos, con texto alternativo obligatorio para imágenes. No se incorporan servicios externos, CMS, bases de datos ni credenciales.
 
+## Migración inicial verificada
+
+La fuente autorizada fue el portafolio público anterior: `https://mariogc55.github.io/`, consultado en modo de lectura. No se copiaron su HTML, CSS ni JavaScript.
+
+Se migraron los siguientes datos verificables:
+
+- Perfil: Mario Guerrero, rol mostrado `Frontend Developer`, Ingeniería de Sistemas en la Universidad Santiago de Cali, desarrollo de software, inteligencia artificial y RAG.
+- Habilidades: lenguajes y tecnologías mencionados en el perfil o en las descripciones de proyectos, clasificadas por categoría. Las estadísticas de uso de lenguajes no se interpretaron como porcentajes de dominio.
+- Proyectos: RAG modelo en español, TeamTrack, Arquitectura de red de una empresa, RAG PDF Scanner Improved y Rick and Morty API con Vue y Axios, incluyendo sus periodos y repositorios públicos.
+- Enlaces profesionales: GitHub y LinkedIn.
+
+El correo visible en la fuente no se incorporó hasta confirmar su vigencia. Tampoco se migraron fechas académicas, empleadores, certificaciones, experiencia profesional, recursos multimedia o estados actuales que no estuvieran confirmados.
+
 ## Migración futura
 
-El contenido del portafolio anterior debe migrarse de forma explícita, registro por registro, después de revisar autorización, exactitud, privacidad, licencias y formato. No se copia automáticamente ni se recupera información de otros repositorios. Las secciones de perfil, habilidades, proyectos, formación, experiencia y contacto permanecen pendientes mientras sus datos no sean suministrados.
+Las futuras incorporaciones desde el portafolio anterior deben hacerse de forma explícita, registro por registro, después de revisar autorización, exactitud, privacidad, licencias y formato. No se copia automáticamente ni se recupera información de otros repositorios. La presentación continúa separada del contenido y la información pendiente debe ser suministrada o confirmada por el propietario.
