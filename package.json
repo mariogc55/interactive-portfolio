@@ -14,24 +14,40 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check package.json index.html vite.config.ts tsconfig.json tsconfig.node.json eslint.config.js .prettierrc.json README.md \"src/**/*.{ts,tsx,css}\""
+    "format:check": "prettier --check package.json index.html vite.config.ts tsconfig.json tsconfig.node.json tsconfig.test.json vitest.config.ts vitest.coverage.config.ts playwright.config.ts eslint.config.js .prettierrc.json README.md \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\"",
+    "test": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "test:unit": "vitest run --config vitest.config.ts tests/unit",
+    "test:integration": "vitest run --config vitest.config.ts tests/integration",
+    "test:coverage": "vitest run --config vitest.coverage.config.ts --coverage",
+    "test:e2e": "npm run build && playwright test --config playwright.config.ts",
+    "test:accessibility": "npm run build && playwright test tests/accessibility --config playwright.config.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/browser": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.0.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.79.0",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
