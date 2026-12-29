@@ -118,6 +118,46 @@ describe('CursorInteractionController', () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(moves).toHaveBeenCalledOnce();
   });
+
+  it('handles click, leave, cancel and focus loss without duplicating listeners', () => {
+    const element = document.createElement('div');
+    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+      ...bounds,
+      right: 210,
+      bottom: 120,
+      x: 10,
+      y: 20,
+      toJSON: () => ({}),
+    });
+    const eventBus = new EventBus<CursorInteractionEventMap>();
+    const clicks = vi.fn();
+    const leaves = vi.fn();
+    const cancels = vi.fn();
+    const resets = vi.fn();
+    eventBus.subscribe('cursor.click', clicks);
+    eventBus.subscribe('cursor.leave', leaves);
+    eventBus.subscribe('cursor.cancel', cancels);
+    eventBus.subscribe('cursor.reset', resets);
+    const controller = new CursorInteractionController({
+      element,
+      model: new CursorInteractionModel({ eventBus }),
+    });
+
+    controller.start();
+    controller.start();
+    element.dispatchEvent(pointerEvent('pointerenter', 30, 40, 1));
+    element.dispatchEvent(pointerEvent('pointerdown', 30, 40, 2));
+    element.dispatchEvent(pointerEvent('pointerleave', 30, 40, 3));
+    element.dispatchEvent(pointerEvent('pointercancel', 30, 40, 4));
+    window.dispatchEvent(new Event('blur'));
+    controller.stop();
+    controller.stop();
+
+    expect(clicks).toHaveBeenCalledOnce();
+    expect(leaves).toHaveBeenCalledOnce();
+    expect(cancels).toHaveBeenCalledTimes(2);
+    expect(resets).toHaveBeenCalledOnce();
+  });
 });
 
 function sample(clientX: number, clientY: number, timestamp: number): CursorSample {
