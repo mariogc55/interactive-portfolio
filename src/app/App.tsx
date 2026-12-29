@@ -1,19 +1,79 @@
 import { AppShell } from '../components/AppShell';
+import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
 import styles from './App.module.css';
 
-export function App() {
-  const content = getSiteContent();
+export type AppProps = {
+  readonly content?: SiteContent;
+};
+
+export function App({ content: providedContent }: AppProps = {}) {
+  const content = providedContent ?? getSiteContent();
 
   return (
     <AppShell>
-      <section aria-labelledby="portfolio-title" className={styles.intro}>
+      <section
+        aria-labelledby="portfolio-title"
+        className={`${styles.section} ${styles.intro}`}
+        id="home"
+      >
         <p className={styles.eyebrow}>Portafolio personal</p>
         <h1 className={styles.title} id="portfolio-title">
           {content.title}
         </h1>
         <p className={styles.description}>{content.description}</p>
         <span aria-hidden="true" className={styles.accentRule} />
+      </section>
+      <section aria-labelledby="profile-label" className={styles.section} id="profile">
+        <p className={styles.sectionLabel} id="profile-label">
+          Perfil
+        </p>
+        <h2 className={styles.sectionTitle} id="profile-title">
+          {content.profile.professionalTitle}
+        </h2>
+        <p className={styles.description}>{content.profile.summary}</p>
+      </section>
+      <section aria-labelledby="skills-label" className={styles.section} id="skills">
+        <p className={styles.sectionLabel} id="skills-label">
+          Habilidades
+        </p>
+        <h2 className={styles.sectionTitle} id="skills-title">
+          Tecnologías y áreas de interés
+        </h2>
+        <ul className={styles.skillList}>
+          {content.skills.map((skill) => (
+            <li key={skill.id}>
+              <span>{skill.name}</span>
+              {skill.category ? <small>{skill.category}</small> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="projects-label" className={styles.section} id="projects">
+        <p className={styles.sectionLabel} id="projects-label">
+          Proyectos
+        </p>
+        <h2 className={styles.sectionTitle} id="projects-title">
+          Trabajo seleccionado
+        </h2>
+        <div className={styles.projectList}>
+          {content.projects.map((project) => (
+            <article className={styles.project} key={project.id}>
+              <div>
+                <p className={styles.projectPeriod}>
+                  {project.startDate} — {project.endDate}
+                </p>
+                <h3>{project.name}</h3>
+                <p className={styles.description}>{project.summary}</p>
+              </div>
+              {project.links?.map((link) => (
+                <a href={link.href} key={link.id}>
+                  Ver repositorio
+                </a>
+              ))}
+            </article>
+          ))}
+        </div>
       </section>
     </AppShell>
   );
