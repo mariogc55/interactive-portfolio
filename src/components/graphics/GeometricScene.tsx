@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { createInitialComposition } from '../../core/geometry/composition';
+import { GraphicalResourceRegistry } from '../../core/resources/resource-registry';
+import { graphicalResourceCatalog } from '../../core/resources/graphical-resource-catalog';
 import { PixiGraphicsRenderer } from '../../infrastructure/graphics/pixi/pixi-graphics-renderer';
 import styles from './GeometricScene.module.css';
 
@@ -32,9 +33,14 @@ export function GeometricScene({ onRendererReady }: GeometricSceneProps) {
         };
       },
     });
+    const registry = new GraphicalResourceRegistry();
+    for (const resource of graphicalResourceCatalog) {
+      registry.register(resource);
+    }
+    const instance = registry.createInstance('rf002-geometric-emblem', 'geometric-scene-emblem');
 
     renderer
-      .mount(container, createInitialComposition())
+      .mount(container, [instance.definition])
       .then(() => {
         if (disposed) {
           renderer.destroy();
@@ -51,6 +57,8 @@ export function GeometricScene({ onRendererReady }: GeometricSceneProps) {
     return () => {
       disposed = true;
       renderer.destroy();
+      registry.releaseInstance(instance.instanceId);
+      registry.clear();
       onRendererReady(false);
     };
   }, [onRendererReady]);

@@ -91,4 +91,8 @@ El bus tipado e independiente de React está documentado en [`event-system.md`](
 
 El motor usa PixiJS `8.24.0` como dependencia de producción. Su arquitectura, primitivas, adaptador, fallback y coste inicial de bundle están documentados en [`geometric-engine.md`](./docs/development/geometric-engine.md). La composición actual es estática y no implementa todavía animaciones, audio, física, partículas ni personajes.
 
+## Gestión de recursos gráficos RF-007
+
+El catálogo y el ciclo de vida de definiciones e instancias están documentados en [`resource-management.md`](./docs/development/resource-management.md). El emblema geométrico de RF-002 se registra como recurso reutilizable y cada uso crea una instancia independiente.
+
 La documentación técnica se encuentra en [`docs/`](./docs/).
