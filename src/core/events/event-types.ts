@@ -10,4 +10,11 @@ export type PortfolioEventMap = CursorInteractionEventMap & {
     readonly sectionId: NavigationSectionId;
     readonly source: 'initial' | 'hashchange';
   };
+  'animation.control-requested': {
+    readonly action: 'pause' | 'resume';
+  };
+  'animation.control-state-changed': {
+    readonly available: boolean;
+    readonly paused: boolean;
+  };
 };

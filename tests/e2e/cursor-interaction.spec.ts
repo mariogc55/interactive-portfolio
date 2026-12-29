@@ -6,6 +6,8 @@ test('responds to mouse movement and resets when leaving the interactive area', 
   await page.goto('./', { waitUntil: 'networkidle' });
 
   const scene = page.getByTestId('geometric-scene');
+  await expect(scene.locator('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pausar animación geométrica' })).toBeVisible();
   await scene.scrollIntoViewIfNeeded();
   const sceneBox = await scene.boundingBox();
   expect(sceneBox).not.toBeNull();
@@ -65,9 +67,9 @@ test('keeps cursor response after multiple cycles and supports pausing automatic
   const afterCycles = await sceneChecksum(page, sceneBox);
   await expect(scene).toHaveAttribute('data-cursor-state', 'moving');
 
-  const pauseButton = page.getByRole('button', { name: 'Pausar animación' });
+  const pauseButton = page.getByRole('button', { name: 'Pausar animación geométrica' });
   await pauseButton.click();
-  await expect(page.getByRole('button', { name: 'Reanudar animación' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reanudar animación geométrica' })).toBeVisible();
   await expect(scene).toHaveAttribute('data-animation-state', 'paused');
   const pausedBeforeCursor = await sceneChecksum(page, sceneBox);
   await page.waitForTimeout(700);
@@ -79,8 +81,8 @@ test('keeps cursor response after multiple cycles and supports pausing automatic
   expect(await sceneChecksum(page, sceneBox)).not.toBe(pausedBeforeCursor);
   expect(await sceneChecksum(page, sceneBox)).not.toBe(afterCycles);
 
-  await page.getByRole('button', { name: 'Reanudar animación' }).click();
-  await expect(page.getByRole('button', { name: 'Pausar animación' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reanudar animación geométrica' }).click();
+  await expect(page.getByRole('button', { name: 'Pausar animación geométrica' })).toBeVisible();
   await page.waitForTimeout(700);
   expect(await sceneChecksum(page, sceneBox)).not.toBe(pausedBeforeCursor);
 });

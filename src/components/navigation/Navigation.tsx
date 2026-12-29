@@ -19,7 +19,11 @@ export type NavigationProps = {
 
 export function Navigation({ eventBus }: NavigationProps) {
   const [activeSection, setActiveSection] = useState<NavigationSectionId>(getInitialSection);
+  const [animationControl, setAnimationControl] = useState({ available: false, paused: false });
   const sections = getNavigationSections();
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
   useEffect(() => {
     const updateActiveSection = () => {
@@ -29,12 +33,18 @@ export function Navigation({ eventBus }: NavigationProps) {
     };
 
     window.addEventListener('hashchange', updateActiveSection);
+    const unsubscribeAnimation = eventBus?.subscribe('animation.control-state-changed', (state) =>
+      setAnimationControl(state),
+    );
     eventBus?.publish('navigation.section-confirmed', {
       sectionId: getInitialSection(),
       source: 'initial',
     });
 
-    return () => window.removeEventListener('hashchange', updateActiveSection);
+    return () => {
+      window.removeEventListener('hashchange', updateActiveSection);
+      unsubscribeAnimation?.();
+    };
   }, [eventBus]);
 
   return (
@@ -43,27 +53,48 @@ export function Navigation({ eventBus }: NavigationProps) {
         <a className={styles.brand} href="#home">
           Interactive Portfolio
         </a>
-        <nav aria-label="Navegación principal" className={styles.navigation}>
-          <ul className={styles.list}>
-            {sections.map((section) => (
-              <li key={section.id}>
-                <a
-                  aria-current={activeSection === section.id ? 'page' : undefined}
-                  className={styles.link}
-                  href={section.target}
-                  onClick={() =>
-                    eventBus?.publish('navigation.section-requested', {
-                      sectionId: section.id,
-                      source: 'link',
-                    })
-                  }
-                >
-                  {section.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className={styles.navigationActions}>
+          <nav aria-label="Navegación principal" className={styles.navigation}>
+            <ul className={styles.list}>
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <a
+                    aria-current={activeSection === section.id ? 'page' : undefined}
+                    className={styles.link}
+                    href={section.target}
+                    onClick={() =>
+                      eventBus?.publish('navigation.section-requested', {
+                        sectionId: section.id,
+                        source: 'link',
+                      })
+                    }
+                  >
+                    {section.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <button
+            aria-label={
+              animationControl.paused
+                ? 'Reanudar animación geométrica'
+                : 'Pausar animación geométrica'
+            }
+            aria-pressed={animationControl.paused}
+            className={styles.animationControl}
+            disabled={!animationControl.available || reducedMotion}
+            onClick={() =>
+              eventBus?.publish('animation.control-requested', {
+                action: animationControl.paused ? 'resume' : 'pause',
+              })
+            }
+            title={animationControl.paused ? 'Reanudar animación' : 'Pausar animación'}
+            type="button"
+          >
+            <span aria-hidden="true">{animationControl.paused ? '▶' : 'Ⅱ'}</span>
+          </button>
+        </div>
       </div>
     </header>
   );
