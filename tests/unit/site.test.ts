@@ -11,15 +11,49 @@ describe('siteContent', () => {
   });
 
   it('keeps unavailable content optional and collections empty', () => {
-    expect(siteContent.profile.displayName).toBeUndefined();
-    expect(siteContent.skills).toEqual([]);
-    expect(siteContent.projects).toEqual([]);
+    expect(siteContent.profile.displayName).toBe('Mario Guerrero');
     expect(siteContent.education).toEqual([]);
     expect(siteContent.experience).toEqual([]);
     expect(siteContent.contact.email).toBeUndefined();
-    expect(siteContent.externalLinks).toEqual([]);
     expect(siteContent.media).toEqual([]);
     expect(new Set([siteContent.id, siteContent.profile.id, siteContent.contact.id]).size).toBe(3);
+  });
+
+  it('contains the verified projects and stable identifiers', () => {
+    expect(siteContent.projects).toHaveLength(5);
+    expect(siteContent.projects.map((project) => project.name)).toEqual([
+      'RAG modelo en español',
+      'TeamTrack',
+      'Arquitectura de red de una empresa',
+      'RAG PDF Scanner Improved',
+      'Rick and Morty API con Vue y Axios',
+    ]);
+    expect(new Set(siteContent.projects.map((project) => project.id)).size).toBe(
+      siteContent.projects.length,
+    );
+    expect(siteContent.projects.every((project) => project.startDate && project.endDate)).toBe(
+      true,
+    );
+  });
+
+  it('classifies skills without presenting language usage as proficiency', () => {
+    const skillNames = siteContent.skills.map((skill) => skill.name);
+
+    expect(skillNames).toContain('Inteligencia artificial');
+    expect(skillNames).toContain('Retrieval-Augmented Generation (RAG)');
+    expect(skillNames).toContain('Python');
+    expect(skillNames).toContain('Vue');
+    expect(siteContent.skills.every((skill) => !skill.description?.includes('%'))).toBe(true);
+    expect(new Set(siteContent.skills.map((skill) => skill.id)).size).toBe(
+      siteContent.skills.length,
+    );
+  });
+
+  it('keeps professional links safe and the email pending', () => {
+    expect(siteContent.externalLinks).toHaveLength(2);
+    expect(siteContent.externalLinks.map((link) => link.label)).toEqual(['GitHub', 'LinkedIn']);
+    expect(siteContent.externalLinks.every(isSafeExternalLink)).toBe(true);
+    expect(siteContent.contact.email).toBeUndefined();
   });
 
   it('accepts only approved protocols for external links', () => {
