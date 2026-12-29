@@ -1,0 +1,52 @@
+.intro {
+  display: grid;
+  gap: var(--space-6);
+  width: min(100%, 52rem);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: fit-content;
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: var(--space-8);
+  height: var(--border-width);
+  background: var(--color-accent);
+  content: '';
+}
+
+.title {
+  max-width: 10ch;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.06em;
+  line-height: var(--line-height-tight);
+}
+
+.description {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.accentRule {
+  width: min(100%, 18rem);
+  height: var(--border-width);
+  margin-top: var(--space-6);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-accent);
+}
