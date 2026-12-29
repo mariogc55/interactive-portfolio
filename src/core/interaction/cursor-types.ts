@@ -1,5 +1,7 @@
 export type CursorAvailability = 'available' | 'unavailable';
 export type CursorActivity = 'idle' | 'moving';
+export type PointerDeviceType = 'mouse' | 'touch' | 'pen' | 'unknown';
+export type PointerContactState = 'none' | 'active';
 
 export type CursorCoordinates = {
   readonly clientX: number;
@@ -26,6 +28,9 @@ export type CursorInteractionState = {
   readonly direction: CursorVector;
   readonly speed: number;
   readonly buttons: number;
+  readonly pointerType: PointerDeviceType;
+  readonly pointerId?: number;
+  readonly contact: PointerContactState;
   readonly timestamp?: number;
 };
 
@@ -36,6 +41,7 @@ export type CursorInteractionEventMap = {
   'cursor.leave': CursorInteractionState;
   'cursor.cancel': CursorInteractionState;
   'cursor.reset': CursorInteractionState;
+  'cursor.contact-ended': CursorInteractionState;
 };
 
 export type CursorBounds = {
@@ -51,6 +57,8 @@ export type CursorSample = {
   readonly bounds: CursorBounds;
   readonly timestamp: number;
   readonly buttons?: number;
+  readonly pointerId?: number;
+  readonly pointerType?: PointerDeviceType;
 };
 
 export type CursorProximity = {
