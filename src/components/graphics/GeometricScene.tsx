@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react';
 import type { EventBus } from '../../core/events/event-bus';
 import type { PortfolioEventMap } from '../../core/events/event-types';
+import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
+import type { CursorInteractionState } from '../../core/interaction/cursor-types';
 import { SceneManager } from '../../core/scenes/scene-manager';
 import { GsapAnimationAdapter } from '../../infrastructure/animation/gsap/gsap-animation-adapter';
 import { GraphicalResourceRegistry } from '../../core/resources/resource-registry';
 import { graphicalResourceCatalog } from '../../core/resources/graphical-resource-catalog';
 import { PixiGraphicsRenderer } from '../../infrastructure/graphics/pixi/pixi-graphics-renderer';
+import { CursorInteractionController } from '../../infrastructure/interaction/cursor/cursor-interaction-controller';
 import { getInitialSection } from '../navigation/Navigation';
 import styles from './GeometricScene.module.css';
 
@@ -27,7 +30,7 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
     const manager = new SceneManager();
     manager.register({
       id: 'home',
-      create: () => createGeometricScene(container, onRendererReady),
+      create: () => createGeometricScene(container, onRendererReady, eventBus),
     });
     for (const sectionId of ['profile', 'skills', 'projects']) {
       manager.register({
@@ -61,6 +64,7 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
 function createGeometricScene(
   container: HTMLDivElement,
   onRendererReady: (ready: boolean) => void,
+  eventBus?: EventBus<PortfolioEventMap>,
 ) {
   const renderer = new PixiGraphicsRenderer({
     stageLayout: ({ width, height }) => {
@@ -75,6 +79,20 @@ function createGeometricScene(
   }
   const instance = registry.createInstance('rf002-geometric-emblem', 'geometric-scene-emblem');
   let animation: ReturnType<GsapAnimationAdapter['create']> | undefined;
+  const cursorModel = new CursorInteractionModel<PortfolioEventMap>({ eventBus });
+  const cursorController = new CursorInteractionController({
+    element: container,
+    model: cursorModel,
+  });
+  let responseTargets: ResponseTargets | undefined;
+  const unsubscribeCursor = eventBus
+    ? [
+        eventBus.subscribe('cursor.move', applyCursorResponse),
+        eventBus.subscribe('cursor.leave', resetCursorResponse),
+        eventBus.subscribe('cursor.cancel', resetCursorResponse),
+        eventBus.subscribe('cursor.reset', resetCursorResponse),
+      ]
+    : [];
 
   return {
     async activate() {
@@ -96,6 +114,7 @@ function createGeometricScene(
           container.dataset.animationState = 'static';
           return;
         }
+        responseTargets = { square, triangle, center };
         container.dataset.animationState = 'playing';
         animation = adapter.create({
           paused: true,
@@ -136,12 +155,18 @@ function createGeometricScene(
           ],
         });
         animation.play();
+        cursorController.start();
       } catch (error) {
         onRendererReady(false);
         throw error;
       }
     },
     dispose() {
+      cursorController.stop();
+      for (const unsubscribe of unsubscribeCursor) {
+        unsubscribe();
+      }
+      resetCursorResponse();
       animation?.cancel();
       animation = undefined;
       renderer.destroy();
@@ -150,4 +175,37 @@ function createGeometricScene(
       onRendererReady(false);
     },
   };
+
+  function applyCursorResponse(state: CursorInteractionState): void {
+    container.dataset.cursorState = state.inside ? state.activity : 'idle';
+    const coordinates = state.coordinates;
+    if (!responseTargets || !coordinates || !state.inside) {
+      return;
+    }
+    responseTargets.square.x = coordinates.normalizedX * 8;
+    responseTargets.square.y = coordinates.normalizedY * 8;
+    responseTargets.triangle.x = coordinates.normalizedX * 14;
+    responseTargets.triangle.y = coordinates.normalizedY * 14;
+    responseTargets.center.x = coordinates.normalizedX * 5;
+    responseTargets.center.y = coordinates.normalizedY * 5;
+  }
+
+  function resetCursorResponse(): void {
+    container.dataset.cursorState = 'idle';
+    if (!responseTargets) {
+      return;
+    }
+    responseTargets.square.x = 0;
+    responseTargets.square.y = 0;
+    responseTargets.triangle.x = 0;
+    responseTargets.triangle.y = 0;
+    responseTargets.center.x = 0;
+    responseTargets.center.y = 0;
+  }
 }
+
+type ResponseTargets = {
+  readonly square: NonNullable<ReturnType<PixiGraphicsRenderer['getAnimatableTarget']>>;
+  readonly triangle: NonNullable<ReturnType<PixiGraphicsRenderer['getAnimatableTarget']>>;
+  readonly center: NonNullable<ReturnType<PixiGraphicsRenderer['getAnimatableTarget']>>;
+};

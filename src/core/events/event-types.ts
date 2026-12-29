@@ -1,6 +1,7 @@
 import type { NavigationSectionId } from '../../content/navigation-model';
+import type { CursorInteractionEventMap } from '../interaction/cursor-types';
 
-export type PortfolioEventMap = {
+export type PortfolioEventMap = CursorInteractionEventMap & {
   'navigation.section-requested': {
     readonly sectionId: NavigationSectionId;
     readonly source: 'link' | 'programmatic';
