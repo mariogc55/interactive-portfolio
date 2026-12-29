@@ -37,6 +37,8 @@ export type ProjectContent = {
   readonly id: ContentId;
   readonly name: string;
   readonly summary: string;
+  readonly startDate?: string;
+  readonly endDate?: string;
   readonly description?: string;
   readonly links?: readonly ExternalLink[];
   readonly media?: readonly MediaResource[];
