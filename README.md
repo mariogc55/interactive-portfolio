@@ -83,4 +83,8 @@ El diseño adaptable utiliza tokens fluidos, CSS Grid, Flexbox, media queries y 
 npm run test:e2e
 ```
 
+## Sistema de eventos RF-020
+
+El bus tipado e independiente de React está documentado en [`event-system.md`](./docs/development/event-system.md). La integración actual publica notificaciones de navegación sin sustituir los enlaces nativos ni el estado visual. Los demás dominios de eventos permanecen pendientes hasta que exista una integración funcional autorizada.
+
 La documentación técnica se encuentra en [`docs/`](./docs/).
