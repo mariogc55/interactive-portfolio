@@ -41,9 +41,16 @@ describe('siteContent', () => {
       href: 'javascript:alert(1)',
       kind: 'website',
     };
+    const malformedLink: ExternalLink = {
+      id: 'malformed',
+      label: 'Malformed',
+      href: 'https://[invalid',
+      kind: 'website',
+    };
 
     expect(isSafeExternalLink(websiteLink)).toBe(true);
     expect(isSafeExternalLink(emailLink)).toBe(true);
     expect(isSafeExternalLink(unsafeLink)).toBe(false);
+    expect(isSafeExternalLink(malformedLink)).toBe(false);
   });
 });
