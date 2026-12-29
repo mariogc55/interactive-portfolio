@@ -55,3 +55,9 @@ Cada commit contiene un cambio coherente y una descripción significativa. No cr
 ## Producción
 
 Únicamente versiones aprobadas de dev se integran a main por PR. Mantener main sin despliegue hasta autorizar Pages. Preservar historial mediante merge commits. El despliegue futuro debe validar el build, publicar dist/ y documentar rollback; restaurar mediante un cambio trazable y probado, no mediante reescritura de la historia.
+
+## Integración continua
+
+El workflow `Continuous Integration` (`.github/workflows/ci.yml`) se ejecuta en pull requests y pushes dirigidos a `dev` o `main`. Usa Ubuntu 24.04 y Node.js 24.24.0, instala con `npm ci` y ejecuta typecheck, lint, formato, build, pruebas unitarias e integración, cobertura, pruebas E2E/accesibilidad con Chromium y auditorías de dependencias.
+
+Las ejecuciones obsoletas de una misma rama o Pull Request se cancelan. Los informes de cobertura y Playwright se cargan como artefactos temporales con retención de siete días cuando existen. Ante un fallo, reproducir localmente el comando del paso, revisar el log y corregir la causa sin deshabilitar controles. La existencia del workflow no implica que el status check sea todavía obligatorio en las reglas de protección; esa activación requiere autorización y verificación posterior.
