@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { EventBus } from '../../core/events/event-bus';
+import type { PortfolioEventMap } from '../../core/events/event-types';
 import { getNavigationSections, type NavigationSectionId } from '../../content/navigation';
 import styles from './Navigation.module.css';
 
@@ -11,7 +13,11 @@ export function getInitialSection(): NavigationSectionId {
   return hash || 'home';
 }
 
-export function Navigation() {
+export type NavigationProps = {
+  readonly eventBus?: EventBus<PortfolioEventMap>;
+};
+
+export function Navigation({ eventBus }: NavigationProps) {
   const [activeSection, setActiveSection] = useState<NavigationSectionId>(getInitialSection);
   const sections = getNavigationSections();
 
@@ -39,6 +45,12 @@ export function Navigation() {
                   aria-current={activeSection === section.id ? 'page' : undefined}
                   className={styles.link}
                   href={section.target}
+                  onClick={() =>
+                    eventBus?.publish('navigation.section-requested', {
+                      sectionId: section.id,
+                      source: 'link',
+                    })
+                  }
                 >
                   {section.label}
                 </a>
