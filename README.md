@@ -112,6 +112,7 @@ La interacción de cursor está documentada en [`cursor-interaction.md`](./docs/
 ## Interacción multidispositivo RF-031
 
 La arquitectura multidispositivo está documentada en [`multidevice-interaction.md`](./docs/development/multidevice-interaction.md). Extiende los contratos de RF-003 para mouse/trackpad, touch, lápiz y teclado mediante Pointer Events, con política determinista para contactos simultáneos, limpieza de ciclo de vida y conservación del scroll, zoom y controles nativos.
+
 ## Actividad y visibilidad RF-021
 
 La gestión de actividad, foco y visibilidad está documentada en [`activity-visibility.md`](./docs/development/activity-visibility.md). Usa un umbral provisional configurable de 30 segundos, Page Visibility API y eventos tipados sin detener la rotación aprobada únicamente por inactividad. La animación decorativa se pausa ante visibilidad oculta, foco perdido, pausa manual, movimiento reducido o escena no disponible.
