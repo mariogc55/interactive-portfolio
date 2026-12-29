@@ -18,7 +18,21 @@ export function GeometricScene({ onRendererReady }: GeometricSceneProps) {
     }
 
     let disposed = false;
-    const renderer = new PixiGraphicsRenderer();
+    const renderer = new PixiGraphicsRenderer({
+      stageLayout: ({ width, height }) => {
+        const availableWidth = width >= 768 ? width * 0.36 : width * 0.8;
+        const logicalSize = Math.min(availableWidth, height * 0.8, 320);
+        const scale = Math.max(logicalSize / 320, 0.35);
+        const centerX = width >= 768 ? width * 0.72 : width * 0.5;
+        const centerY = height * 0.5;
+
+        return {
+          x: centerX - 160 * scale,
+          y: centerY - 160 * scale,
+          scale,
+        };
+      },
+    });
 
     renderer
       .mount(container, createInitialComposition())

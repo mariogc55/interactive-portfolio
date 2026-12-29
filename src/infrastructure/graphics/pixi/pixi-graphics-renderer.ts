@@ -4,6 +4,11 @@ import type { GeometryNode, GeometryPrimitive } from '../../../core/geometry/typ
 
 export type PixiGraphicsRendererOptions = {
   readonly maxResolution?: number;
+  readonly stageLayout?: (size: { readonly width: number; readonly height: number }) => {
+    readonly x: number;
+    readonly y: number;
+    readonly scale: number;
+  };
 };
 
 export class PixiGraphicsRenderer {
@@ -13,7 +18,16 @@ export class PixiGraphicsRenderer {
   private resizeObserver?: ResizeObserver;
 
   constructor(options: PixiGraphicsRendererOptions = {}) {
-    this.options = { maxResolution: options.maxResolution ?? 2 };
+    this.options = {
+      maxResolution: options.maxResolution ?? 2,
+      stageLayout:
+        options.stageLayout ??
+        ((size) => ({
+          x: size.width / 2,
+          y: size.height / 2,
+          scale: 1,
+        })),
+    };
   }
 
   async mount(container: HTMLElement, nodes: readonly GeometryNode[]): Promise<void> {
@@ -69,10 +83,12 @@ export class PixiGraphicsRenderer {
       return;
     }
 
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    const horizontalAnchor = width >= 768 ? width * 0.72 : width * 0.5;
-    this.application.stage.position.set(horizontalAnchor, height * 0.5);
+    const layout = this.options.stageLayout({
+      width: container.clientWidth,
+      height: container.clientHeight,
+    });
+    this.application.stage.position.set(layout.x, layout.y);
+    this.application.stage.scale.set(layout.scale, layout.scale);
   }
 
   private renderNode(node: GeometryNode, parent: Container): void {
@@ -145,6 +161,8 @@ function drawPrimitive(graphics: Graphics, primitive: GeometryPrimitive): void {
       break;
   }
 
-  graphics.fill(primitive.style.fill);
+  if ((primitive.style.fillOpacity ?? 0) > 0) {
+    graphics.fill({ color: primitive.style.fill, alpha: primitive.style.fillOpacity });
+  }
   graphics.stroke({ color: primitive.style.stroke, width: primitive.style.strokeWidth });
 }

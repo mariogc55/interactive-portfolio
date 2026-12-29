@@ -106,7 +106,8 @@ describe('PixiGraphicsRenderer', () => {
     expect(container.querySelector('canvas')).toBeTruthy();
     expect(application?.init).toHaveBeenCalledOnce();
     expect(application?.render).toHaveBeenCalledTimes(2);
-    expect(application?.stage.position.set).toHaveBeenCalledWith(576, 250);
+    expect(application?.stage.position.set).toHaveBeenCalledWith(400, 250);
+    expect(application?.stage.scale.set).toHaveBeenCalledWith(1, 1);
     expect(application?.stage.children).toHaveLength(primitives.length);
 
     renderer.destroy();
