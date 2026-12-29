@@ -108,3 +108,11 @@ El administrador tipado y agnóstico de escenas está documentado en [`scene-man
 ## Interacción con el cursor RF-003
 
 La interacción de cursor está documentada en [`cursor-interaction.md`](./docs/development/cursor-interaction.md). Usa Pointer Events, coordenadas locales y normalizadas, velocidad, dirección, proximidad, entrada/salida y agrupación por `requestAnimationFrame`. La escena `home` aplica desplazamientos decorativos limitados a las figuras sin interferir con la animación GSAP existente, los controles HTML ni el contenido accesible.
+
+## Interacción multidispositivo RF-031
+
+La arquitectura multidispositivo está documentada en [`multidevice-interaction.md`](./docs/development/multidevice-interaction.md). Extiende los contratos de RF-003 para mouse/trackpad, touch, lápiz y teclado mediante Pointer Events, con política determinista para contactos simultáneos, limpieza de ciclo de vida y conservación del scroll, zoom y controles nativos.
+
+## Actividad y visibilidad RF-021
+
+La gestión de actividad, foco y visibilidad está documentada en [`activity-visibility.md`](./docs/development/activity-visibility.md). Usa un umbral provisional configurable de 30 segundos, Page Visibility API y eventos tipados sin detener la rotación aprobada únicamente por inactividad. La animación decorativa se pausa ante visibilidad oculta, foco perdido, pausa manual, movimiento reducido o escena no disponible.
