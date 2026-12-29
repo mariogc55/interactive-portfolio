@@ -4,6 +4,8 @@ import { Navigation } from '../../src/components/navigation/Navigation';
 import { getInitialSection } from '../../src/components/navigation/Navigation';
 import { getNavigationSections } from '../../src/content/navigation';
 import { siteContent } from '../../src/content/site';
+import { EventBus } from '../../src/core/events/event-bus';
+import type { PortfolioEventMap } from '../../src/core/events/event-types';
 
 afterEach(() => {
   cleanup();
@@ -79,5 +81,21 @@ describe('navigation sections', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('publishes confirmed destinations after initial load and hash changes', () => {
+    const eventBus = new EventBus<PortfolioEventMap>();
+    const confirmed = vi.fn();
+    eventBus.subscribe('navigation.section-confirmed', confirmed);
+
+    render(<Navigation eventBus={eventBus} />);
+    expect(confirmed).toHaveBeenCalledWith({ sectionId: 'home', source: 'initial' });
+
+    act(() => {
+      window.location.hash = '#projects';
+      window.dispatchEvent(new Event('hashchange'));
+    });
+
+    expect(confirmed).toHaveBeenLastCalledWith({ sectionId: 'projects', source: 'hashchange' });
   });
 });

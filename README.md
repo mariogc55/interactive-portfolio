@@ -100,3 +100,7 @@ El catálogo y el ciclo de vida de definiciones e instancias están documentados
 La arquitectura del adaptador GSAP, contratos, primera secuencia, movimiento reducido y cleanup está documentada en [`animation-engine.md`](./docs/development/animation-engine.md). La demostración actual es finita y solo anima el emblema geométrico; no implementa todavía física, personajes, partículas, audio ni escenas.
 
 La documentación técnica se encuentra en [`docs/`](./docs/).
+
+## Gestión de escenas RF-017
+
+El administrador tipado y agnóstico de escenas está documentado en [`scene-management.md`](./docs/development/scene-management.md). Coordina activación, pausa, reanudación, cancelación de solicitudes obsoletas y liberación de recursos. La escena `home` integra la composición geométrica, el registro gráfico, PixiJS y GSAP; las secciones restantes usan definiciones vacías mínimas para demostrar el ciclo de vida sin anticipar su diseño definitivo.

@@ -34,10 +34,10 @@ describe('GeometricScene lifecycle', () => {
     );
 
     await waitFor(() => expect(onRendererReady).toHaveBeenCalledWith(true));
-    expect(mockRenderer.mount).toHaveBeenCalledTimes(2);
+    expect(mockRenderer.mount).toHaveBeenCalledOnce();
 
     view.unmount();
-    expect(mockRenderer.destroy).toHaveBeenCalledTimes(3);
+    await waitFor(() => expect(mockRenderer.destroy).toHaveBeenCalledOnce());
     expect(onRendererReady).toHaveBeenLastCalledWith(false);
   });
 
@@ -50,7 +50,7 @@ describe('GeometricScene lifecycle', () => {
 
     await waitFor(() => expect(onRendererReady).toHaveBeenCalledWith(false));
     view.unmount();
-    expect(mockRenderer.destroy).toHaveBeenCalledOnce();
+    await waitFor(() => expect(mockRenderer.destroy).toHaveBeenCalledOnce());
     mockRenderer.shouldReject = false;
   });
 });
