@@ -11,5 +11,14 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Interactive Portfolio', level: 1 })).toBeVisible();
     expect(screen.getByText('Portafolio personal')).toBeVisible();
     expect(screen.getByText('Portafolio interactivo personal.')).toBeVisible();
+    expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '#home');
+    expect(screen.getByRole('link', { name: 'Perfil' })).toHaveAttribute('href', '#profile');
+    expect(screen.getByRole('link', { name: 'Habilidades' })).toHaveAttribute('href', '#skills');
+    expect(screen.getByRole('link', { name: 'Proyectos' })).toHaveAttribute('href', '#projects');
+    expect(screen.queryByRole('link', { name: 'Contacto' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Perfil' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Habilidades' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument();
   });
 });
