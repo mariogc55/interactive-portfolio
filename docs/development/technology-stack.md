@@ -1,6 +1,6 @@
 # Selección tecnológica e inventario previsto
 
-La aplicación será un frontend estático. Las tecnologías se seleccionaron durante planificación; no se han instalado dependencias ni se han probado sus versiones. No elegir versiones beta ni imponer las más recientes sin verificar compatibilidad y vulnerabilidades.
+La aplicación será un frontend estático. Las tecnologías se incorporan de forma incremental por requisito; no elegir versiones beta ni imponer las más recientes sin verificar compatibilidad y vulnerabilidades.
 
 ## Entorno y producción
 
@@ -11,7 +11,7 @@ La aplicación será un frontend estático. Las tecnologías se seleccionaron du
 | TypeScript                 | Tipado y lógica                                                                                                                                                               |
 | React y React DOM          | Presentación y componentes                                                                                                                                                    |
 | Vite                       | Desarrollo y compilación estática                                                                                                                                             |
-| PixiJS                     | Renderizado 2D, contenedores, eventos y ticker                                                                                                                                |
+| PixiJS 8.24.0              | Renderizado 2D, contenedores, figuras y adaptador gráfico del RF-002                                                                                                          |
 | GSAP                       | Timelines y transformaciones complejas                                                                                                                                        |
 | CSS nativo / CSS Modules   | Layout, variables, estilos y transiciones                                                                                                                                     |
 | HTML Audio / Web Audio API | Música y efectos                                                                                                                                                              |
@@ -19,7 +19,9 @@ La aplicación será un frontend estático. Las tecnologías se seleccionaron du
 | GitHub Actions / Pages     | CI/CD y alojamiento estático                                                                                                                                                  |
 | Dependabot                 | Propuestas de actualización y revisión de dependencias                                                                                                                        |
 
-Dependencias directas de producción seleccionadas: `react`, `react-dom`, `pixi.js`, `gsap`. Incorporarlas según el alcance; las dos últimas no son necesarias para el arranque de la interfaz.
+Dependencias directas de producción instaladas: `react`, `react-dom` y `pixi.js@8.24.0`. `gsap` permanece planificada pero no instalada hasta un requisito posterior.
+
+PixiJS 8.24.0 se seleccionó por ser la release estable actual consultada, compatible con el flujo Vite/TypeScript y con API oficial v8 basada en `Application.init()`. Su licencia es MIT. PixiJS no declara `engines` ni `peerDependencies` adicionales en los metadatos npm consultados; la compatibilidad efectiva se verificó con Node.js 24, TypeScript, Vite y las pruebas E2E Chromium del proyecto.
 
 ## Sistema visual inicial
 

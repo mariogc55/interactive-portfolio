@@ -87,4 +87,8 @@ npm run test:e2e
 
 El bus tipado e independiente de React está documentado en [`event-system.md`](./docs/development/event-system.md). La integración actual publica notificaciones de navegación sin sustituir los enlaces nativos ni el estado visual. Los demás dominios de eventos permanecen pendientes hasta que exista una integración funcional autorizada.
 
+## Motor geométrico RF-002
+
+El motor usa PixiJS `8.24.0` como dependencia de producción. Su arquitectura, primitivas, adaptador, fallback y coste inicial de bundle están documentados en [`geometric-engine.md`](./docs/development/geometric-engine.md). La composición actual es estática y no implementa todavía animaciones, audio, física, partículas ni personajes.
+
 La documentación técnica se encuentra en [`docs/`](./docs/).

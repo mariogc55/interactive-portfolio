@@ -47,3 +47,24 @@ test('reflows project content in landscape and supports touch-capable contexts',
   await page.getByRole('link', { name: 'Inicio' }).click();
   await expect(page).toHaveURL(/\/interactive-portfolio\/#home$/);
 });
+
+test('separates hero content and graphics without overlap', async ({ page }) => {
+  await page.goto('./', { waitUntil: 'networkidle' });
+
+  const heroContent = await page.getByTestId('hero-content').boundingBox();
+  const graphicColumn = await page.getByTestId('hero-visual-column').boundingBox();
+
+  expect(heroContent).not.toBeNull();
+  expect(graphicColumn).not.toBeNull();
+
+  const isSideBySide = (graphicColumn?.x ?? 0) >= (heroContent?.x ?? 0) + (heroContent?.width ?? 0);
+  if (isSideBySide) {
+    expect(
+      (graphicColumn?.x ?? 0) - ((heroContent?.x ?? 0) + (heroContent?.width ?? 0)),
+    ).toBeGreaterThanOrEqual(24);
+  } else {
+    expect(graphicColumn?.y).toBeGreaterThanOrEqual(
+      (heroContent?.y ?? 0) + (heroContent?.height ?? 0) - 1,
+    );
+  }
+});

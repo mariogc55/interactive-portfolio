@@ -7,7 +7,7 @@ Esta matriz es un registro inicial de planificación: ningún RF está implement
 | RF | Requisito | RNF principales | Prueba prevista | Estado | Evidencia / commit / PR |
 | --- | --- | --- | --- | --- | --- |
 | RF-001 | Estructura base del portafolio | RNF-020, RNF-023, RNF-024, RNF-025, RNF-026, RNF-028, RNF-029, RNF-030 | Compilar el esqueleto, verificar módulos y aislamiento de responsabilidades; prueba de arranque. | Pendiente | — |
-| RF-002 | Motor geométrico | RNF-001, RNF-003, RNF-004, RNF-020, RNF-021, RNF-022, RNF-023, RNF-026, RNF-027 | Generar cada tipo, modificar propiedades, agrupar; pruebas unitarias de geometría y render en navegador. | Pendiente | — |
+| RF-002 | Motor geométrico | RNF-001, RNF-003, RNF-004, RNF-020, RNF-021, RNF-022, RNF-023, RNF-026, RNF-027 | Generar cada tipo, modificar propiedades, agrupar; pruebas unitarias de geometría y render en navegador. | En revisión | `src/core/geometry/`, `src/infrastructure/graphics/pixi/`, `tests/unit/geometry.test.ts`, PR RF-002 |
 | RF-003 | Interacción con el cursor | RNF-001, RNF-005, RNF-007, RNF-012, RNF-013, RNF-023, RNF-026, RNF-027 | Simular movimiento, velocidad, proximidad, clic y salida; comprobar coordenadas y alternancia. | Pendiente | — |
 | RF-004 | Sistema de audio | RNF-004, RNF-005, RNF-007, RNF-008, RNF-013, RNF-015, RNF-018, RNF-026, RNF-033 | Probar activación autorizada, pausa, loops, mute, volúmenes y fallos; verificar audio real y bloqueo de autoplay. | Pendiente | — |
 | RF-005 | Sistema de identidad visual | RNF-013, RNF-014, RNF-015, RNF-020, RNF-021, RNF-023 | Comprobar tokens de fondo y color, consistencia de secciones, contraste y cambio centralizado. | Pendiente | — |

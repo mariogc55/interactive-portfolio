@@ -1,0 +1,142 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { GeometryNode } from '../../src/core/geometry/types';
+
+const { MockApplication, MockContainer, MockGraphics, mockApplication } = vi.hoisted(() => {
+  class MockContainer {
+    readonly children: MockContainer[] = [];
+    parent: MockContainer | null = null;
+    readonly position = { set: vi.fn() };
+    readonly scale = { set: vi.fn() };
+    rotation = 0;
+    alpha = 1;
+    visible = true;
+
+    addChild(child: MockContainer) {
+      child.parent = this;
+      this.children.push(child);
+    }
+  }
+
+  class MockGraphics extends MockContainer {
+    clear = vi.fn(() => this);
+    circle = vi.fn(() => this);
+    ellipse = vi.fn(() => this);
+    rect = vi.fn(() => this);
+    poly = vi.fn(() => this);
+    regularPoly = vi.fn(() => this);
+    moveTo = vi.fn(() => this);
+    lineTo = vi.fn(() => this);
+    fill = vi.fn(() => this);
+    stroke = vi.fn(() => this);
+  }
+
+  class MockApplication {
+    readonly stage = new MockContainer();
+    readonly canvas = document.createElement('canvas');
+    readonly init = vi.fn(async () => undefined);
+    readonly render = vi.fn();
+    readonly destroy = vi.fn();
+
+    constructor() {
+      mockApplication.instances.push(this);
+    }
+  }
+
+  const mockApplication = { instances: [] as MockApplication[] };
+  return { MockApplication, MockContainer, MockGraphics, mockApplication };
+});
+
+vi.mock('pixi.js', () => ({
+  Application: MockApplication,
+  Container: MockContainer,
+  Graphics: MockGraphics,
+}));
+
+import { PixiGraphicsRenderer } from '../../src/infrastructure/graphics/pixi/pixi-graphics-renderer';
+
+const transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 } as const;
+const style = {
+  fill: 0xff7900,
+  stroke: 0xff7900,
+  strokeWidth: 2,
+  opacity: 1,
+  visible: true,
+} as const;
+
+const primitives: readonly GeometryNode[] = [
+  { id: 'circle', kind: 'circle', radius: 10, transform, style },
+  { id: 'ellipse', kind: 'ellipse', radiusX: 12, radiusY: 8, transform, style },
+  { id: 'square', kind: 'square', size: 20, transform, style },
+  { id: 'rectangle', kind: 'rectangle', width: 20, height: 10, transform, style },
+  {
+    id: 'triangle',
+    kind: 'triangle',
+    vertices: [
+      { x: 0, y: -5 },
+      { x: 5, y: 5 },
+      { x: -5, y: 5 },
+    ],
+    transform,
+    style,
+  },
+  { id: 'polygon', kind: 'polygon', sides: 6, radius: 10, transform, style },
+  { id: 'line', kind: 'line', start: { x: 0, y: 0 }, end: { x: 10, y: 10 }, transform, style },
+  {
+    id: 'group',
+    kind: 'group',
+    transform,
+    style: { opacity: 1, visible: true },
+    children: [{ id: 'group-circle', kind: 'circle', radius: 4, transform, style }],
+  },
+];
+
+describe('PixiGraphicsRenderer', () => {
+  it('mounts, renders all primitive kinds, reuses objects and destroys resources', async () => {
+    const container = document.createElement('div');
+    Object.defineProperties(container, {
+      clientWidth: { value: 800 },
+      clientHeight: { value: 500 },
+    });
+    const renderer = new PixiGraphicsRenderer();
+
+    await renderer.mount(container, primitives);
+    renderer.render(primitives);
+
+    const application = mockApplication.instances.at(-1);
+    expect(container.querySelector('canvas')).toBeTruthy();
+    expect(application?.init).toHaveBeenCalledOnce();
+    expect(application?.render).toHaveBeenCalledTimes(2);
+    expect(application?.stage.position.set).toHaveBeenCalledWith(400, 250);
+    expect(application?.stage.scale.set).toHaveBeenCalledWith(1, 1);
+    expect(application?.stage.children).toHaveLength(primitives.length);
+
+    renderer.destroy();
+    expect(application?.destroy).toHaveBeenCalledOnce();
+  });
+
+  it('rejects rendering before mount and prevents duplicate mounting', async () => {
+    const renderer = new PixiGraphicsRenderer();
+    const container = document.createElement('div');
+
+    expect(() => renderer.render([])).toThrow('must be mounted');
+    await renderer.mount(container, []);
+    await expect(renderer.mount(container, [])).rejects.toThrow('already mounted');
+    renderer.destroy();
+  });
+
+  it('rejects invalid geometry during mounting', async () => {
+    const renderer = new PixiGraphicsRenderer();
+    const invalidGeometry: GeometryNode = {
+      id: 'invalid',
+      kind: 'circle',
+      radius: 0,
+      transform,
+      style,
+    };
+
+    await expect(renderer.mount(document.createElement('div'), [invalidGeometry])).rejects.toThrow(
+      'Invalid geometry',
+    );
+    renderer.destroy();
+  });
+});
