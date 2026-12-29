@@ -1,10 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { GeometricScene } from '../components/graphics/GeometricScene';
 import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
 import { EventBus } from '../core/events/event-bus';
 import type { PortfolioEventMap } from '../core/events/event-types';
+import { ActivityVisibilityManager } from '../core/activity/activity-visibility-manager';
+import { BrowserActivityController } from '../infrastructure/activity/browser-activity-controller';
 import styles from './App.module.css';
 
 export type AppProps = {
@@ -15,7 +17,19 @@ export function App({ content: providedContent }: AppProps = {}) {
   const content = providedContent ?? getSiteContent();
   const [rendererReady, setRendererReady] = useState(false);
   const eventBus = useRef(new EventBus<PortfolioEventMap>()).current;
+  const activityManager = useRef(
+    new ActivityVisibilityManager<PortfolioEventMap>({ eventBus }),
+  ).current;
   const handleRendererReady = useCallback((ready: boolean) => setRendererReady(ready), []);
+
+  useEffect(() => {
+    const controller = new BrowserActivityController({ eventBus, manager: activityManager });
+    controller.start();
+    return () => {
+      controller.stop();
+      activityManager.destroy();
+    };
+  }, [activityManager, eventBus]);
 
   return (
     <AppShell eventBus={eventBus} graphicReady={rendererReady}>
@@ -33,7 +47,11 @@ export function App({ content: providedContent }: AppProps = {}) {
           <span aria-hidden="true" className={styles.accentRule} />
         </div>
         <div className={styles.visualColumn} data-testid="hero-visual-column">
-          <GeometricScene eventBus={eventBus} onRendererReady={handleRendererReady} />
+          <GeometricScene
+            activityManager={activityManager}
+            eventBus={eventBus}
+            onRendererReady={handleRendererReady}
+          />
         </div>
       </section>
       <section aria-labelledby="profile-label" className={styles.section} id="profile">

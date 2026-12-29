@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { EventBus } from '../../core/events/event-bus';
 import type { PortfolioEventMap } from '../../core/events/event-types';
+import type { ActivityVisibilityManager } from '../../core/activity/activity-visibility-manager';
 import { getContinuousRotationEnd } from '../../core/animation/continuous-rotation';
 import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
 import type { CursorInteractionState } from '../../core/interaction/cursor-types';
@@ -14,11 +15,16 @@ import { getInitialSection } from '../navigation/Navigation';
 import styles from './GeometricScene.module.css';
 
 export type GeometricSceneProps = {
+  readonly activityManager?: ActivityVisibilityManager<PortfolioEventMap>;
   readonly eventBus?: EventBus<PortfolioEventMap>;
   readonly onRendererReady: (ready: boolean) => void;
 };
 
-export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProps) {
+export function GeometricScene({
+  activityManager,
+  eventBus,
+  onRendererReady,
+}: GeometricSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationControlRef = useRef<AnimationControl | undefined>(undefined);
 
@@ -33,7 +39,7 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
     manager.register({
       id: 'home',
       create: () =>
-        createGeometricScene(container, onRendererReady, eventBus, (control) => {
+        createGeometricScene(container, onRendererReady, eventBus, activityManager, (control) => {
           animationControlRef.current = control;
           eventBus?.publish('animation.control-state-changed', {
             available: Boolean(control),
@@ -51,6 +57,7 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
     const unsubscribeNavigation = eventBus?.subscribe(
       'navigation.section-confirmed',
       ({ sectionId }) => {
+        activityManager?.setSceneAvailable(sectionId === 'home');
         if (sectionId !== 'home') {
           animationControlRef.current = undefined;
         }
@@ -62,6 +69,7 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
       },
     );
     const unsubscribeControl = eventBus?.subscribe('animation.control-requested', ({ action }) => {
+      activityManager?.setManualPaused(action === 'pause');
       if (action === 'pause') {
         animationControlRef.current?.pause();
       } else {
@@ -72,16 +80,29 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
         paused: action === 'pause',
       });
     });
+    const unsubscribeActivity = eventBus?.subscribe('activity.state-changed', (state) => {
+      if (!animationControlRef.current || state.manualPaused || state.reducedMotion) {
+        return;
+      }
+      if (state.decorativeAnimationAllowed) {
+        animationControlRef.current.resume();
+      } else if (state.sceneAvailable) {
+        animationControlRef.current.pause();
+      }
+    });
+    activityManager?.setSceneAvailable(getInitialSection() === 'home');
     void manager.activate(getInitialSection()).catch(() => onRendererReady(false));
 
     return () => {
       unsubscribeNavigation?.();
       unsubscribeControl?.();
+      unsubscribeActivity?.();
+      activityManager?.setSceneAvailable(false);
       animationControlRef.current = undefined;
       onRendererReady(false);
       void manager.dispose();
     };
-  }, [eventBus, onRendererReady]);
+  }, [activityManager, eventBus, onRendererReady]);
 
   return (
     <div
@@ -97,6 +118,7 @@ function createGeometricScene(
   container: HTMLDivElement,
   onRendererReady: (ready: boolean) => void,
   eventBus?: EventBus<PortfolioEventMap>,
+  activityManager?: ActivityVisibilityManager<PortfolioEventMap>,
   onAnimationControl?: (control: AnimationControl | undefined) => void,
 ) {
   const renderer = new PixiGraphicsRenderer({
@@ -143,6 +165,7 @@ function createGeometricScene(
         onRendererReady(true);
         const reducedMotion =
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        activityManager?.setReducedMotion(reducedMotion);
         if (reducedMotion || typeof renderer.getAnimatableTarget !== 'function') {
           container.dataset.animationState = reducedMotion ? 'reduced-motion' : 'static';
           return;
