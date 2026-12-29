@@ -55,4 +55,16 @@ npm run preview
 
 La compilación utiliza la base `/interactive-portfolio/` para la futura publicación como sitio de proyecto en GitHub Pages.
 
+## Sistema visual RF-005
+
+La identidad visual inicial usa fondo negro absoluto (`#000000`), naranja de acento (`#FF7900`), texto principal (`#F5F5F5`) y texto secundario (`#B8B8B8`). Los colores, tipografías, escalas fluidas, espaciados, radios, profundidad y movimiento se centralizan en [tokens.css](./src/styles/tokens.css).
+
+Los estilos específicos de la interfaz usan CSS Modules en [App.module.css](./src/app/App.module.css) y [AppShell.module.css](./src/components/AppShell.module.css). [global.css](./src/styles/global.css) se limita a tokens importados, normalización, foco visible y fundamentos de movimiento reducido. La decoración geométrica actual es estática, no bloquea eventos y no sustituye futuras implementaciones del motor gráfico.
+
+Para revisar el sistema visual en las resoluciones E2E configuradas:
+
+```bash
+npm run test:e2e
+```
+
 La documentación técnica se encuentra en [`docs/`](./docs/).
