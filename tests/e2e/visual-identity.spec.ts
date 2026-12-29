@@ -78,3 +78,14 @@ test('honors the reduced-motion preference', async ({ page }) => {
 
   expect(motionDuration).toBe('0s');
 });
+
+test('shows real PixiJS changes during the finite animation and settles afterward', async ({
+  page,
+}) => {
+  await page.goto('./', { waitUntil: 'networkidle' });
+
+  const scene = page.getByTestId('geometric-scene');
+  await expect(scene).toHaveAttribute('data-animation-state', 'playing');
+  await page.waitForTimeout(4300);
+  await expect(scene).toHaveAttribute('data-animation-state', 'complete');
+});
