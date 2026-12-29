@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('applies the visual identity without horizontal overflow', async ({ page }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
@@ -79,13 +79,24 @@ test('honors the reduced-motion preference', async ({ page }) => {
   expect(motionDuration).toBe('0s');
 });
 
-test('shows real PixiJS changes during the finite animation and settles afterward', async ({
-  page,
-}) => {
+test('keeps real PixiJS animation active across multiple cycles', async ({ page }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
 
   const scene = page.getByTestId('geometric-scene');
   await expect(scene).toHaveAttribute('data-animation-state', 'playing');
-  await page.waitForTimeout(4300);
-  await expect(scene).toHaveAttribute('data-animation-state', 'complete');
+  await page.waitForTimeout(5100);
+  const firstCycle = await canvasChecksum(page);
+  await expect(scene).toHaveAttribute('data-animation-state', 'playing');
+  await page.waitForTimeout(5200);
+  const secondCycle = await canvasChecksum(page);
+  expect(secondCycle).not.toBe(firstCycle);
 });
+
+async function canvasChecksum(page: Page): Promise<number> {
+  const image = await page.locator('canvas').screenshot({ animations: 'disabled' });
+  let total = 0;
+  for (let index = 0; index < image.length; index += 1) {
+    total = (total + image[index] * (index + 1)) % 1_000_000_007;
+  }
+  return total;
+}
