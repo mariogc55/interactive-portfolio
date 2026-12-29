@@ -17,7 +17,7 @@ El núcleo geométrico no depende de PixiJS. El adaptador traduce los modelos a 
 
 La primera validación manual detectó que las figuras aparecían como un arco recortado en la esquina superior izquierda. La causa raíz era que el grupo raíz usaba el origen `(0, 0)` del stage PixiJS, que coincide con la esquina del canvas; los límites negativos de la composición quedaban fuera del framebuffer.
 
-El adaptador ahora posiciona el stage en el centro vertical y en el centro-derecha para contenedores de al menos 768 píxeles; en contenedores compactos lo centra horizontalmente. El `ResizeObserver` vuelve a calcular el anclaje cuando cambia el contenedor. Las figuras conservan coordenadas lógicas relativas al stage, sin depender de coordenadas globales ni del tamaño de un dispositivo concreto.
+La capa `GeometricScene` proporciona al renderer una configuración de layout: el stage se posiciona en centro-derecha para contenedores amplios, centrado para contenedores compactos y con escala proporcional de un espacio lógico de 320×320. El renderer solo consume esa configuración y no conoce breakpoints ni reglas de la sección de inicio. El `ResizeObserver` vuelve a calcular el layout cuando cambia el contenedor. Las figuras conservan coordenadas lógicas relativas al stage, sin depender de coordenadas globales ni del tamaño de un dispositivo concreto.
 
 La prueba E2E comprueba dimensiones CSS e internas del canvas, límites dentro de `GeometricScene`, ausencia de recortes y redimensionamiento entre viewports. La composición real fue comprobada en Chromium con canvas operativo.
 
