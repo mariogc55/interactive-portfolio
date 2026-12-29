@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { EventBus } from '../../core/events/event-bus';
 import type { PortfolioEventMap } from '../../core/events/event-types';
 import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
@@ -19,6 +19,14 @@ export type GeometricSceneProps = {
 
 export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const animationControlRef = useRef<AnimationControl | undefined>(undefined);
+  const [automaticAnimationPaused, setAutomaticAnimationPaused] = useState(false);
+  const [automaticAnimationAvailable, setAutomaticAnimationAvailable] = useState(
+    getInitialSection() === 'home',
+  );
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -30,7 +38,10 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
     const manager = new SceneManager();
     manager.register({
       id: 'home',
-      create: () => createGeometricScene(container, onRendererReady, eventBus),
+      create: () =>
+        createGeometricScene(container, onRendererReady, eventBus, (control) => {
+          animationControlRef.current = control;
+        }),
     });
     for (const sectionId of ['profile', 'skills', 'projects']) {
       manager.register({
@@ -40,24 +51,54 @@ export function GeometricScene({ eventBus, onRendererReady }: GeometricSceneProp
     }
 
     const unsubscribe = eventBus?.subscribe('navigation.section-confirmed', ({ sectionId }) => {
+      setAutomaticAnimationAvailable(sectionId === 'home');
+      setAutomaticAnimationPaused(false);
+      if (sectionId !== 'home') {
+        animationControlRef.current = undefined;
+      }
       void manager.activate(sectionId).catch(() => onRendererReady(false));
     });
     void manager.activate(getInitialSection()).catch(() => onRendererReady(false));
 
     return () => {
       unsubscribe?.();
+      animationControlRef.current = undefined;
       onRendererReady(false);
       void manager.dispose();
     };
   }, [eventBus, onRendererReady]);
 
+  const toggleAutomaticAnimation = (): void => {
+    if (!automaticAnimationAvailable || reducedMotion) {
+      return;
+    }
+    if (automaticAnimationPaused) {
+      animationControlRef.current?.resume();
+      setAutomaticAnimationPaused(false);
+    } else {
+      animationControlRef.current?.pause();
+      setAutomaticAnimationPaused(true);
+    }
+  };
+
   return (
-    <div
-      aria-hidden="true"
-      className={styles.scene}
-      data-testid="geometric-scene"
-      ref={containerRef}
-    />
+    <div className={styles.sceneWrapper}>
+      <div
+        aria-hidden="true"
+        className={styles.scene}
+        data-testid="geometric-scene"
+        ref={containerRef}
+      />
+      <button
+        aria-pressed={automaticAnimationPaused}
+        className={styles.animationControl}
+        disabled={!automaticAnimationAvailable || reducedMotion}
+        onClick={toggleAutomaticAnimation}
+        type="button"
+      >
+        {automaticAnimationPaused ? 'Reanudar animación' : 'Pausar animación'}
+      </button>
+    </div>
   );
 }
 
@@ -65,6 +106,7 @@ function createGeometricScene(
   container: HTMLDivElement,
   onRendererReady: (ready: boolean) => void,
   eventBus?: EventBus<PortfolioEventMap>,
+  onAnimationControl?: (control: AnimationControl | undefined) => void,
 ) {
   const renderer = new PixiGraphicsRenderer({
     stageLayout: ({ width, height }) => {
@@ -94,6 +136,15 @@ function createGeometricScene(
       ]
     : [];
 
+  const pauseAnimation = (): void => {
+    animation?.pause();
+    container.dataset.animationState = 'paused';
+  };
+  const resumeAnimation = (): void => {
+    animation?.resume();
+    container.dataset.animationState = 'playing';
+  };
+
   return {
     async activate() {
       try {
@@ -118,48 +169,60 @@ function createGeometricScene(
         container.dataset.animationState = 'playing';
         animation = adapter.create({
           paused: true,
+          repeat: -1,
           onUpdate: () => renderer.renderFrame(),
-          onComplete: () => {
-            container.dataset.animationState = 'complete';
-          },
           steps: [
             { target: square, to: { rotation: Math.PI * 2 }, duration: 4, ease: 'power1.inOut' },
             {
               target: triangle,
               to: { rotation: 0.12 },
-              duration: 2,
+              duration: 1,
               ease: 'sine.inOut',
               position: 0,
             },
             {
               target: triangle,
               to: { rotation: -0.12 },
-              duration: 2,
+              duration: 1.5,
               ease: 'sine.inOut',
-              position: 2,
+              position: 1,
+            },
+            {
+              target: triangle,
+              to: { rotation: 0 },
+              duration: 1.5,
+              ease: 'sine.inOut',
+              position: 2.5,
             },
             {
               target: center,
               to: { scaleX: 1.25, scaleY: 1.25 },
-              duration: 2,
+              duration: 1,
               ease: 'sine.inOut',
               position: 0,
             },
             {
               target: center,
               to: { scaleX: 1, scaleY: 1 },
-              duration: 2,
+              duration: 1,
               ease: 'sine.inOut',
-              position: 2,
+              position: 1,
             },
           ],
         });
         animation.play();
+        onAnimationControl?.({ pause: pauseAnimation, resume: resumeAnimation });
         cursorController.start();
       } catch (error) {
         onRendererReady(false);
         throw error;
       }
+    },
+    pause() {
+      pauseAnimation();
+    },
+    resume() {
+      resumeAnimation();
     },
     dispose() {
       cursorController.stop();
@@ -188,6 +251,7 @@ function createGeometricScene(
     responseTargets.triangle.y = coordinates.normalizedY * 14;
     responseTargets.center.x = coordinates.normalizedX * 5;
     responseTargets.center.y = coordinates.normalizedY * 5;
+    renderer.renderFrame();
   }
 
   function resetCursorResponse(): void {
@@ -201,6 +265,7 @@ function createGeometricScene(
     responseTargets.triangle.y = 0;
     responseTargets.center.x = 0;
     responseTargets.center.y = 0;
+    renderer.renderFrame();
   }
 }
 
@@ -208,4 +273,9 @@ type ResponseTargets = {
   readonly square: NonNullable<ReturnType<PixiGraphicsRenderer['getAnimatableTarget']>>;
   readonly triangle: NonNullable<ReturnType<PixiGraphicsRenderer['getAnimatableTarget']>>;
   readonly center: NonNullable<ReturnType<PixiGraphicsRenderer['getAnimatableTarget']>>;
+};
+
+type AnimationControl = {
+  readonly pause: () => void;
+  readonly resume: () => void;
 };
