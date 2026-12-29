@@ -1,8 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { GeometricScene } from '../components/graphics/GeometricScene';
 import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
+import { EventBus } from '../core/events/event-bus';
+import type { PortfolioEventMap } from '../core/events/event-types';
 import styles from './App.module.css';
 
 export type AppProps = {
@@ -12,10 +14,11 @@ export type AppProps = {
 export function App({ content: providedContent }: AppProps = {}) {
   const content = providedContent ?? getSiteContent();
   const [rendererReady, setRendererReady] = useState(false);
+  const eventBus = useRef(new EventBus<PortfolioEventMap>()).current;
   const handleRendererReady = useCallback((ready: boolean) => setRendererReady(ready), []);
 
   return (
-    <AppShell graphicReady={rendererReady}>
+    <AppShell eventBus={eventBus} graphicReady={rendererReady}>
       <section
         aria-labelledby="portfolio-title"
         className={`${styles.section} ${styles.intro}`}
@@ -30,7 +33,7 @@ export function App({ content: providedContent }: AppProps = {}) {
           <span aria-hidden="true" className={styles.accentRule} />
         </div>
         <div className={styles.visualColumn} data-testid="hero-visual-column">
-          <GeometricScene onRendererReady={handleRendererReady} />
+          <GeometricScene eventBus={eventBus} onRendererReady={handleRendererReady} />
         </div>
       </section>
       <section aria-labelledby="profile-label" className={styles.section} id="profile">

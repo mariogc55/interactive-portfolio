@@ -8,10 +8,16 @@ import styles from './AppShell.module.css';
 type AppShellProps = {
   children: ReactNode;
   graphicReady?: boolean;
+  eventBus?: EventBus<PortfolioEventMap>;
 };
 
-export function AppShell({ children, graphicReady = false }: AppShellProps) {
-  const eventBus = useRef(new EventBus<PortfolioEventMap>()).current;
+export function AppShell({
+  children,
+  graphicReady = false,
+  eventBus: providedEventBus,
+}: AppShellProps) {
+  const localEventBus = useRef(new EventBus<PortfolioEventMap>()).current;
+  const eventBus = providedEventBus ?? localEventBus;
 
   useEffect(() => () => eventBus.clear(), [eventBus]);
 

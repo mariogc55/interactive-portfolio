@@ -5,4 +5,8 @@ export type PortfolioEventMap = {
     readonly sectionId: NavigationSectionId;
     readonly source: 'link' | 'programmatic';
   };
+  'navigation.section-confirmed': {
+    readonly sectionId: NavigationSectionId;
+    readonly source: 'initial' | 'hashchange';
+  };
 };

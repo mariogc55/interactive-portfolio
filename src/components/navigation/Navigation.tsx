@@ -23,13 +23,19 @@ export function Navigation({ eventBus }: NavigationProps) {
 
   useEffect(() => {
     const updateActiveSection = () => {
-      setActiveSection(getInitialSection());
+      const sectionId = getInitialSection();
+      setActiveSection(sectionId);
+      eventBus?.publish('navigation.section-confirmed', { sectionId, source: 'hashchange' });
     };
 
     window.addEventListener('hashchange', updateActiveSection);
+    eventBus?.publish('navigation.section-confirmed', {
+      sectionId: getInitialSection(),
+      source: 'initial',
+    });
 
     return () => window.removeEventListener('hashchange', updateActiveSection);
-  }, []);
+  }, [eventBus]);
 
   return (
     <header className={styles.header}>
