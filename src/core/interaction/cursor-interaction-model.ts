@@ -4,6 +4,7 @@ import type {
   CursorInteractionEventMap,
   CursorInteractionState,
   CursorSample,
+  PointerDeviceType,
 } from './cursor-types';
 
 const zeroVector = { x: 0, y: 0 } as const;
@@ -34,6 +35,9 @@ export class CursorInteractionModel<Events extends CursorInteractionEventMap> {
       coordinates: toCoordinates(sample),
       timestamp: sample.timestamp,
       buttons: sample.buttons ?? 0,
+      pointerType: sample.pointerType ?? 'unknown',
+      pointerId: sample.pointerId,
+      contact: 'none',
     };
     this.publish('cursor.enter', this.state);
     return this.state;
@@ -63,6 +67,8 @@ export class CursorInteractionModel<Events extends CursorInteractionEventMap> {
       direction,
       speed,
       buttons: sample.buttons ?? 0,
+      pointerType: sample.pointerType ?? this.state.pointerType,
+      pointerId: sample.pointerId ?? this.state.pointerId,
       timestamp: sample.timestamp,
     };
     this.previousSample = sample;
@@ -72,7 +78,17 @@ export class CursorInteractionModel<Events extends CursorInteractionEventMap> {
 
   click(sample: CursorSample): CursorInteractionState {
     this.move(sample);
+    this.state = { ...this.state, contact: 'active' };
     this.publish('cursor.click', this.state);
+    return this.state;
+  }
+
+  release(pointerType: PointerDeviceType, timestamp: number): CursorInteractionState {
+    if (pointerType === 'touch') {
+      return this.reset(timestamp);
+    }
+    this.state = { ...this.state, activity: 'idle', contact: 'none', timestamp };
+    this.publish('cursor.contact-ended', this.state);
     return this.state;
   }
 
@@ -117,6 +133,8 @@ function createInitialState(): CursorInteractionState {
     direction: zeroVector,
     speed: 0,
     buttons: 0,
+    pointerType: 'unknown',
+    contact: 'none',
   };
 }
 
