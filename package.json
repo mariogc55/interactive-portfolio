@@ -24,6 +24,7 @@
     "test:accessibility": "npm run build && playwright test tests/accessibility --config playwright.config.ts"
   },
   "dependencies": {
+    "gsap": "^3.15.1",
     "pixi.js": "^8.24.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
