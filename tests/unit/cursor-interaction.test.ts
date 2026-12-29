@@ -98,10 +98,8 @@ describe('CursorInteractionController', () => {
     const eventBus = new EventBus<CursorInteractionEventMap>();
     const moves = vi.fn();
     eventBus.subscribe('cursor.move', moves);
-    const controller = new CursorInteractionController({
-      element,
-      model: new CursorInteractionModel({ eventBus }),
-    });
+    const model = new CursorInteractionModel({ eventBus });
+    const controller = new CursorInteractionController({ element, model });
 
     controller.start();
     controller.start();
@@ -155,8 +153,44 @@ describe('CursorInteractionController', () => {
 
     expect(clicks).toHaveBeenCalledOnce();
     expect(leaves).toHaveBeenCalledOnce();
-    expect(cancels).toHaveBeenCalledTimes(2);
+    expect(cancels).toHaveBeenCalledOnce();
     expect(resets).toHaveBeenCalledOnce();
+  });
+
+  it('uses the first active touch contact, supports pen input and resets on pointerup', () => {
+    const element = document.createElement('div');
+    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+      ...bounds,
+      right: 210,
+      bottom: 120,
+      x: 10,
+      y: 20,
+      toJSON: () => ({}),
+    });
+    const eventBus = new EventBus<CursorInteractionEventMap>();
+    const clicks = vi.fn();
+    const resets = vi.fn();
+    eventBus.subscribe('cursor.click', clicks);
+    eventBus.subscribe('cursor.reset', resets);
+    const model = new CursorInteractionModel({ eventBus });
+    const controller = new CursorInteractionController({ element, model });
+
+    controller.start();
+    element.dispatchEvent(pointerEvent('pointerdown', 30, 40, 1, 'touch', 1));
+    element.dispatchEvent(pointerEvent('pointerdown', 60, 70, 2, 'touch', 2));
+    element.dispatchEvent(pointerEvent('pointermove', 70, 80, 3, 'touch', 2));
+    element.dispatchEvent(pointerEvent('pointerup', 70, 80, 4, 'touch', 2));
+
+    expect(clicks).toHaveBeenCalledOnce();
+    expect(model.currentState.pointerId).toBe(1);
+    expect(model.currentState.contact).toBe('active');
+
+    element.dispatchEvent(pointerEvent('pointerup', 30, 40, 5, 'touch', 1));
+    expect(resets).toHaveBeenCalledOnce();
+
+    element.dispatchEvent(pointerEvent('pointerenter', 50, 60, 6, 'pen', 3));
+    expect(model.currentState.pointerType).toBe('pen');
+    controller.stop();
   });
 });
 
@@ -164,12 +198,20 @@ function sample(clientX: number, clientY: number, timestamp: number): CursorSamp
   return { clientX, clientY, bounds, timestamp };
 }
 
-function pointerEvent(type: string, clientX: number, clientY: number, timeStamp: number): Event {
+function pointerEvent(
+  type: string,
+  clientX: number,
+  clientY: number,
+  timeStamp: number,
+  pointerType = 'mouse',
+  pointerId = 1,
+): Event {
   const event = new Event(type);
   Object.defineProperties(event, {
     clientX: { value: clientX },
     clientY: { value: clientY },
-    pointerType: { value: 'mouse' },
+    pointerType: { value: pointerType },
+    pointerId: { value: pointerId },
     buttons: { value: 0 },
     timeStamp: { value: timeStamp },
   });
