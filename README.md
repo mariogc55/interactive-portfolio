@@ -75,4 +75,12 @@ El contenido administrable se mantiene en [`src/content/`](./src/content/) con m
 
 La navegación usa enlaces HTML nativos y fragmentos de URL, sin dependencias adicionales. El modelo y las decisiones de accesibilidad están documentados en [`navigation.md`](./docs/development/navigation.md). Actualmente están disponibles Inicio, Perfil, Habilidades y Proyectos; no se muestran enlaces a categorías sin contenido autorizado.
 
+## Diseño adaptable RF-030
+
+El diseño adaptable utiliza tokens fluidos, CSS Grid, Flexbox, media queries y `clamp()` sin detectar dispositivos por user agent. La estrategia, los puntos de adaptación, la matriz de viewports y las limitaciones de emulación están documentados en [`responsive-design.md`](./docs/development/responsive-design.md). Para validar el comportamiento:
+
+```bash
+npm run test:e2e
+```
+
 La documentación técnica se encuentra en [`docs/`](./docs/).
