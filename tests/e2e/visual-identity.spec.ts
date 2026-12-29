@@ -19,6 +19,13 @@ test('applies the visual identity without horizontal overflow', async ({ page })
   expect(visualState.backgroundColor).toBe('rgb(0, 0, 0)');
   expect(visualState.accentColor).toBe('#ff7900');
   expect(visualState.hasHorizontalOverflow).toBe(false);
+  const canvasCount = await page.locator('canvas').count();
+  expect(canvasCount).toBeLessThanOrEqual(1);
+  if (canvasCount === 1) {
+    const canvasBox = await page.locator('canvas').boundingBox();
+    expect(canvasBox?.width).toBeGreaterThan(0);
+    expect(canvasBox?.height).toBeGreaterThan(0);
+  }
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(245, 245, 245)');
   await expect(page.getByText('Portafolio interactivo personal.')).toHaveCSS(
     'color',
