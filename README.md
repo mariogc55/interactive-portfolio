@@ -104,3 +104,7 @@ La documentación técnica se encuentra en [`docs/`](./docs/).
 ## Gestión de escenas RF-017
 
 El administrador tipado y agnóstico de escenas está documentado en [`scene-management.md`](./docs/development/scene-management.md). Coordina activación, pausa, reanudación, cancelación de solicitudes obsoletas y liberación de recursos. La escena `home` integra la composición geométrica, el registro gráfico, PixiJS y GSAP; las secciones restantes usan definiciones vacías mínimas para demostrar el ciclo de vida sin anticipar su diseño definitivo.
+
+## Interacción con el cursor RF-003
+
+La interacción de cursor está documentada en [`cursor-interaction.md`](./docs/development/cursor-interaction.md). Usa Pointer Events, coordenadas locales y normalizadas, velocidad, dirección, proximidad, entrada/salida y agrupación por `requestAnimationFrame`. La escena `home` aplica desplazamientos decorativos limitados a las figuras sin interferir con la animación GSAP existente, los controles HTML ni el contenido accesible.
