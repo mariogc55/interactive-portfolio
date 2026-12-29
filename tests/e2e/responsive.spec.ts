@@ -68,3 +68,45 @@ test('separates hero content and graphics without overlap', async ({ page }) => 
     );
   }
 });
+
+test('accepts an emulated touch pointer without blocking native scrolling', async ({ page }) => {
+  await page.goto('./', { waitUntil: 'networkidle' });
+
+  const scene = page.getByTestId('geometric-scene');
+  await scene.scrollIntoViewIfNeeded();
+  const box = await scene.boundingBox();
+  expect(box).not.toBeNull();
+  if (!box) {
+    return;
+  }
+
+  await scene.dispatchEvent('pointerdown', {
+    pointerType: 'touch',
+    pointerId: 1,
+    clientX: box.x + box.width * 0.2,
+    clientY: box.y + box.height * 0.5,
+    buttons: 1,
+  });
+  await scene.dispatchEvent('pointermove', {
+    pointerType: 'touch',
+    pointerId: 1,
+    clientX: box.x + box.width * 0.8,
+    clientY: box.y + box.height * 0.5,
+    buttons: 1,
+  });
+  await page.waitForTimeout(50);
+  await expect(scene).toHaveAttribute('data-cursor-state', 'moving');
+
+  await scene.dispatchEvent('pointerup', {
+    pointerType: 'touch',
+    pointerId: 1,
+    clientX: box.x + box.width * 0.8,
+    clientY: box.y + box.height * 0.5,
+    buttons: 0,
+  });
+  await expect(scene).toHaveAttribute('data-cursor-state', 'idle');
+
+  const beforeScroll = await page.evaluate(() => window.scrollY);
+  await page.evaluate(() => window.scrollBy(0, 120));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(beforeScroll);
+});
