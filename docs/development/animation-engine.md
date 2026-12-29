@@ -23,23 +23,23 @@ GSAP queda encapsulado en el adaptador; los modelos no importan GSAP. `kill()` l
 
 ## Primera secuencia
 
-La composición `rf002-geometric-emblem` ejecuta una secuencia finita de aproximadamente cuatro segundos:
+La escena `home` usa una secuencia específica de escena que repite sus cuatro segundos de forma indefinida mientras está activa:
 
 - Cuadrado exterior: rotación completa alrededor de su centro.
 - Círculo interior: estable.
 - Triángulo: oscilación angular suave.
 - Punto central: pulsación de escala y retorno al valor inicial.
 
-La secuencia no repite indefinidamente y finaliza estable. Con `prefers-reduced-motion`, la composición permanece estática.
+El ciclo termina visualmente en el mismo estado de referencia para evitar saltos al repetir. El contrato global de `AnimationAdapter` conserva `repeat` como una opción por secuencia; la repetición indefinida no se impone a futuras animaciones finitas. Con `prefers-reduced-motion`, la composición permanece estática.
 
-La prueba E2E observa el estado real de la secuencia (`playing` y `complete`) en el contenedor y conserva la validación de canvas operativo. Las capturas PNG de un canvas WebGL no se usan como aserción temporal porque el framebuffer PixiJS no se preserva entre capturas por defecto; el cambio real se valida mediante Chromium y el ciclo de timeline, mientras la inspección visual manual se realiza en navegador.
+La prueba E2E observa el estado real `playing`, compara capturas del canvas entre ciclos y verifica la pausa/reanudación accesible. La inspección manual de Chromium también confirma continuidad después de 60 segundos.
 
 ## Renderizado y ciclo de vida
 
-GSAP modifica proxies de transformación que apuntan a objetos PixiJS existentes. No se reconstruyen figuras ni se clonan definiciones por frame. `onUpdate` solicita un único `renderFrame()` del renderer; no se añade un ticker paralelo.
+GSAP modifica proxies de transformación que apuntan a objetos PixiJS existentes. No se reconstruyen figuras ni se clonan definiciones por frame. `onUpdate` solicita un único `renderFrame()` del renderer; la respuesta del cursor solicita su propio render cuando cambia `x/y`, incluso si la timeline automática está pausada. No se añade un ticker paralelo.
 
 La timeline se crea después de que el renderer esté listo y se cancela antes de destruir recursos. React StrictMode, desmontaje, fallback y errores del renderer conservan el ciclo de vida de RF-002/RF-007.
 
 ## Rendimiento y límites
 
-El entry principal aumenta al incorporar GSAP/PixiJS; el bundle actual debe medirse con el build antes de publicar. No se declara un objetivo universal de FPS: la secuencia se valida en Chromium emulado y no certifica dispositivos físicos. No se implementan todavía física, partículas, personajes, audio, escenas, scroll ni interacción del cursor.
+El entry principal aumenta al incorporar GSAP/PixiJS; el bundle actual debe medirse con el build antes de publicar. No se declara un objetivo universal de FPS: la secuencia se valida en Chromium emulado y no certifica dispositivos físicos. No se implementan todavía física, partículas, personajes, audio, escenas, scroll ni interacción táctil avanzada.

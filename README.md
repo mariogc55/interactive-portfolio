@@ -97,7 +97,7 @@ El catálogo y el ciclo de vida de definiciones e instancias están documentados
 
 ## Motor de animaciones RF-006
 
-La arquitectura del adaptador GSAP, contratos, primera secuencia, movimiento reducido y cleanup está documentada en [`animation-engine.md`](./docs/development/animation-engine.md). La demostración actual es finita y solo anima el emblema geométrico; no implementa todavía física, personajes, partículas, audio ni escenas.
+La arquitectura del adaptador GSAP, contratos, secuencia continua de la escena, pausa accesible, movimiento reducido y cleanup está documentada en [`animation-engine.md`](./docs/development/animation-engine.md). La repetición indefinida es específica de Inicio; el contrato global sigue admitiendo animaciones finitas.
 
 La documentación técnica se encuentra en [`docs/`](./docs/).
 
