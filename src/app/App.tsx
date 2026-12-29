@@ -1,4 +1,6 @@
+import { useCallback, useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import { GeometricScene } from '../components/graphics/GeometricScene';
 import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
 import styles from './App.module.css';
@@ -9,14 +11,17 @@ export type AppProps = {
 
 export function App({ content: providedContent }: AppProps = {}) {
   const content = providedContent ?? getSiteContent();
+  const [rendererReady, setRendererReady] = useState(false);
+  const handleRendererReady = useCallback((ready: boolean) => setRendererReady(ready), []);
 
   return (
-    <AppShell>
+    <AppShell graphicReady={rendererReady}>
       <section
         aria-labelledby="portfolio-title"
         className={`${styles.section} ${styles.intro}`}
         id="home"
       >
+        <GeometricScene onRendererReady={handleRendererReady} />
         <p className={styles.eyebrow}>Portafolio personal</p>
         <h1 className={styles.title} id="portfolio-title">
           {content.title}

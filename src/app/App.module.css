@@ -1,7 +1,14 @@
 .intro {
+  position: relative;
   display: grid;
   gap: var(--space-6);
   width: min(100%, 52rem);
+  isolation: isolate;
+}
+
+.intro > :not([aria-hidden='true']) {
+  position: relative;
+  z-index: 1;
 }
 
 .section {
