@@ -1,14 +1,19 @@
 .intro {
-  position: relative;
   display: grid;
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
   width: min(100%, 52rem);
-  isolation: isolate;
 }
 
-.intro > :not([aria-hidden='true']) {
-  position: relative;
-  z-index: 1;
+.heroContent {
+  min-width: 0;
+}
+
+.visualColumn {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 18rem;
 }
 
 .section {
@@ -141,6 +146,16 @@
 }
 
 @media (min-width: 64rem) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.85fr);
+    align-items: center;
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .visualColumn {
+    min-height: min(32rem, 50vw);
+  }
+
   .projectList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -150,6 +165,10 @@
   .section {
     min-height: auto;
     scroll-margin-top: 10rem;
+  }
+
+  .visualColumn {
+    min-height: 18rem;
   }
 
   .skillList {

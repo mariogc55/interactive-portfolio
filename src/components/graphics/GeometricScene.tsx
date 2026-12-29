@@ -20,10 +20,9 @@ export function GeometricScene({ onRendererReady }: GeometricSceneProps) {
     let disposed = false;
     const renderer = new PixiGraphicsRenderer({
       stageLayout: ({ width, height }) => {
-        const availableWidth = width >= 768 ? width * 0.36 : width * 0.8;
-        const logicalSize = Math.min(availableWidth, height * 0.8, 320);
+        const logicalSize = Math.min(width * 0.9, height * 0.9, 320);
         const scale = Math.max(logicalSize / 320, 0.35);
-        const centerX = width >= 768 ? width * 0.72 : width * 0.5;
+        const centerX = width * 0.5;
         const centerY = height * 0.5;
 
         return {
