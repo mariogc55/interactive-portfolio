@@ -10,6 +10,7 @@ export class PixiGraphicsRenderer {
   private readonly options: Required<PixiGraphicsRendererOptions>;
   private readonly displayObjects = new Map<string, Container | Graphics>();
   private application?: Application;
+  private resizeObserver?: ResizeObserver;
 
   constructor(options: PixiGraphicsRendererOptions = {}) {
     this.options = { maxResolution: options.maxResolution ?? 2 };
@@ -32,6 +33,14 @@ export class PixiGraphicsRenderer {
 
     this.application = application;
     container.appendChild(application.canvas);
+    this.positionStage(container);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.positionStage(container);
+        this.application?.render();
+      });
+      this.resizeObserver.observe(container);
+    }
     this.render(nodes);
   }
 
@@ -48,9 +57,22 @@ export class PixiGraphicsRenderer {
   }
 
   destroy(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
     this.displayObjects.clear();
     this.application?.destroy({ removeView: true }, { children: true });
     this.application = undefined;
+  }
+
+  private positionStage(container: HTMLElement): void {
+    if (!this.application) {
+      return;
+    }
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    const horizontalAnchor = width >= 768 ? width * 0.72 : width * 0.5;
+    this.application.stage.position.set(horizontalAnchor, height * 0.5);
   }
 
   private renderNode(node: GeometryNode, parent: Container): void {

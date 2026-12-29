@@ -42,5 +42,12 @@ export function GeometricScene({ onRendererReady }: GeometricSceneProps) {
     };
   }, [onRendererReady]);
 
-  return <div aria-hidden="true" className={styles.scene} ref={containerRef} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={styles.scene}
+      data-testid="geometric-scene"
+      ref={containerRef}
+    />
+  );
 }

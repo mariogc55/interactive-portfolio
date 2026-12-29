@@ -93,6 +93,10 @@ const primitives: readonly GeometryNode[] = [
 describe('PixiGraphicsRenderer', () => {
   it('mounts, renders all primitive kinds, reuses objects and destroys resources', async () => {
     const container = document.createElement('div');
+    Object.defineProperties(container, {
+      clientWidth: { value: 800 },
+      clientHeight: { value: 500 },
+    });
     const renderer = new PixiGraphicsRenderer();
 
     await renderer.mount(container, primitives);
@@ -102,6 +106,7 @@ describe('PixiGraphicsRenderer', () => {
     expect(container.querySelector('canvas')).toBeTruthy();
     expect(application?.init).toHaveBeenCalledOnce();
     expect(application?.render).toHaveBeenCalledTimes(2);
+    expect(application?.stage.position.set).toHaveBeenCalledWith(576, 250);
     expect(application?.stage.children).toHaveLength(primitives.length);
 
     renderer.destroy();
