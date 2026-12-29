@@ -48,7 +48,7 @@ Los movimientos se agrupan por `requestAnimationFrame`: se conserva solo la últ
 
 La escena `home` crea el controlador únicamente mientras la escena está activa. La composición geométrica conserva el recurso registrado y sus proporciones. La respuesta escribe solo `x/y` de cuadrado, triángulo y centro, con amplitudes limitadas, mientras la animación GSAP continua conserva el control de rotación y escala. Cada respuesta del cursor llama a `renderFrame`, por lo que no depende de que GSAP esté produciendo `onUpdate`.
 
-Al salir del área, los tres objetivos vuelven a `(0, 0)`. Al cambiar de escena, `SceneManager` dispone el controlador antes de liberar PixiJS y el registro gráfico. La rotación automática puede pausarse y reanudarse mediante un control HTML discreto; la interacción con el cursor permanece disponible durante la pausa. La interacción decorativa queda deshabilitada con `prefers-reduced-motion: reduce`; el contenido HTML, el teclado, los enlaces y el fallback gráfico siguen disponibles.
+Al salir del área, los tres objetivos vuelven a `(0, 0)`. Al cambiar de escena, `SceneManager` dispone el controlador antes de liberar PixiJS y el registro gráfico. La rotación automática puede pausarse y reanudarse mediante un icono accesible en la cabecera, fuera del hero; la interacción con el cursor permanece disponible durante la pausa. La interacción decorativa queda deshabilitada con `prefers-reduced-motion: reduce`; el contenido HTML, el teclado, los enlaces y el fallback gráfico siguen disponibles.
 
 ## Ciclo de vida, accesibilidad y extensiones
 

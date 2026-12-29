@@ -30,6 +30,8 @@ La escena `home` usa una secuencia específica de escena que repite sus cuatro s
 - Triángulo: oscilación angular suave.
 - Punto central: pulsación de escala y retorno al valor inicial.
 
+El cuadrado parte de la rotación real de su proxy PixiJS (`Math.PI / 4`, 45 grados). La meta de cada ciclo se calcula como `rotacionInicial + 2 * Math.PI`, es decir, 405 grados. No se vuelve a sumar la rotación inicial de la definición geométrica, y `ease: 'none'` mantiene velocidad angular uniforme.
+
 El ciclo termina visualmente en el mismo estado de referencia para evitar saltos al repetir. El contrato global de `AnimationAdapter` conserva `repeat` como una opción por secuencia; la repetición indefinida no se impone a futuras animaciones finitas. Con `prefers-reduced-motion`, la composición permanece estática.
 
 La prueba E2E observa el estado real `playing`, compara capturas del canvas entre ciclos y verifica la pausa/reanudación accesible. La inspección manual de Chromium también confirma continuidad después de 60 segundos.
@@ -39,6 +41,8 @@ La prueba E2E observa el estado real `playing`, compara capturas del canvas entr
 GSAP modifica proxies de transformación que apuntan a objetos PixiJS existentes. No se reconstruyen figuras ni se clonan definiciones por frame. `onUpdate` solicita un único `renderFrame()` del renderer; la respuesta del cursor solicita su propio render cuando cambia `x/y`, incluso si la timeline automática está pausada. No se añade un ticker paralelo.
 
 La timeline se crea después de que el renderer esté listo y se cancela antes de destruir recursos. React StrictMode, desmontaje, fallback y errores del renderer conservan el ciclo de vida de RF-002/RF-007.
+
+La pausa accesible se expone como un icono pequeño en la cabecera, fuera del hero. El control usa eventos tipados y no altera el contrato de las animaciones finitas.
 
 ## Rendimiento y límites
 
