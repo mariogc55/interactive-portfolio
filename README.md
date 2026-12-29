@@ -95,4 +95,8 @@ El motor usa PixiJS `8.24.0` como dependencia de producción. Su arquitectura, p
 
 El catálogo y el ciclo de vida de definiciones e instancias están documentados en [`resource-management.md`](./docs/development/resource-management.md). El emblema geométrico de RF-002 se registra como recurso reutilizable y cada uso crea una instancia independiente.
 
+## Motor de animaciones RF-006
+
+La arquitectura del adaptador GSAP, contratos, primera secuencia, movimiento reducido y cleanup está documentada en [`animation-engine.md`](./docs/development/animation-engine.md). La demostración actual es finita y solo anima el emblema geométrico; no implementa todavía física, personajes, partículas, audio ni escenas.
+
 La documentación técnica se encuentra en [`docs/`](./docs/).
