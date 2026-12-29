@@ -15,6 +15,7 @@ export type GeometryTransform = {
 
 export type GeometryStyle = {
   readonly fill: number;
+  readonly fillOpacity?: number;
   readonly stroke: number;
   readonly strokeWidth: number;
   readonly opacity: number;

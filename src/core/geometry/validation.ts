@@ -40,6 +40,13 @@ function validateStyle(style: GeometryNode['style']): readonly string[] {
   if ('strokeWidth' in style && (!Number.isFinite(style.strokeWidth) || style.strokeWidth < 0)) {
     errors.push('Stroke width must be a finite non-negative number.');
   }
+  if (
+    'fillOpacity' in style &&
+    style.fillOpacity !== undefined &&
+    (!Number.isFinite(style.fillOpacity) || style.fillOpacity < 0 || style.fillOpacity > 1)
+  ) {
+    errors.push('Fill opacity must be a number between zero and one.');
+  }
   if (!Number.isFinite(style.opacity) || style.opacity < 0 || style.opacity > 1) {
     errors.push('Opacity must be a number between zero and one.');
   }
