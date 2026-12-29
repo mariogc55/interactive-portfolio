@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from '../../src/app/App';
+import { siteContent } from '../../src/content/site';
 
 describe('App', () => {
   it('renders the current application shell and semantic content', () => {
@@ -20,5 +21,19 @@ describe('App', () => {
     expect(screen.getByRole('region', { name: 'Perfil' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Habilidades' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument();
+  });
+
+  it('renders content with optional skill categories omitted', () => {
+    render(
+      <App
+        content={{
+          ...siteContent,
+          skills: [{ id: 'skill-optional-category', name: 'Skill sin categoría' }],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Skill sin categoría')).toBeVisible();
+    expect(screen.queryByText('undefined')).not.toBeInTheDocument();
   });
 });

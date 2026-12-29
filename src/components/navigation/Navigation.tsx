@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getNavigationSections, type NavigationSectionId } from '../../content/navigation';
 import styles from './Navigation.module.css';
 
-function getInitialSection(): NavigationSectionId {
+export function getInitialSection(): NavigationSectionId {
   if (typeof window === 'undefined') {
     return 'home';
   }

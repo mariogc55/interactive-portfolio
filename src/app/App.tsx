@@ -1,9 +1,14 @@
 import { AppShell } from '../components/AppShell';
+import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
 import styles from './App.module.css';
 
-export function App() {
-  const content = getSiteContent();
+export type AppProps = {
+  readonly content?: SiteContent;
+};
+
+export function App({ content: providedContent }: AppProps = {}) {
+  const content = providedContent ?? getSiteContent();
 
   return (
     <AppShell>

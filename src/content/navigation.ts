@@ -25,7 +25,7 @@ export function getNavigationSections(
   content: SiteContent = getSiteContent(),
 ): readonly NavigationSection[] {
   return navigationSections
-    .filter((section) => section.available && hasContentForSection(section.id, content))
+    .filter((section) => hasContentForSection(section.id, content) && section.available)
     .sort((first, second) => first.order - second.order);
 }
 
