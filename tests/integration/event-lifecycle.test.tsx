@@ -39,10 +39,11 @@ describe('EventBus React lifecycle integration', () => {
     const received = vi.fn();
     bus.subscribe('navigation.section-requested', received);
 
-    render(<Navigation eventBus={bus} />);
+    const view = render(<Navigation eventBus={bus} />);
     fireEvent.click(screen.getByRole('link', { name: 'Proyectos' }));
 
     expect(screen.getByRole('link', { name: 'Proyectos' })).toHaveAttribute('href', '#projects');
     expect(received).toHaveBeenCalledWith({ sectionId: 'projects', source: 'link' });
+    act(() => view.unmount());
   });
 });
