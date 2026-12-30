@@ -26,6 +26,7 @@ describe('PhysicsWorld performance fixture', () => {
       if (nextLoadIndex !== loadIndex) {
         if (world)
           metrics.push({ bodies: loads[loadIndex], frames, callbacks, simulatedMs, updateMs });
+        world?.destroy();
         loadIndex = nextLoadIndex;
         world = new PhysicsWorld({
           gravity: { x: 0, y: 980 },
@@ -57,6 +58,7 @@ describe('PhysicsWorld performance fixture', () => {
       await new Promise((resolve) => setTimeout(resolve, 16));
     }
     if (world) metrics.push({ bodies: loads[loadIndex], frames, callbacks, simulatedMs, updateMs });
+    world?.destroy();
 
     const wallTimeMs = performance.now() - startedAt;
     console.info('PHYSICS_PERFORMANCE', JSON.stringify({ wallTimeMs, metrics }));
