@@ -19,6 +19,7 @@
     <div id="fixture" aria-label="RF-011 character renderer fixture"></div>
     <script type="module">
       import { CharacterBuilder } from '/src/core/characters/character-builder.ts';
+      import { CharacterBehaviorMachine } from '/src/core/characters/character-behavior.ts';
       import { PixiGraphicsRenderer } from '/src/infrastructure/graphics/pixi/pixi-graphics-renderer.ts';
 
       const transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 };
@@ -65,7 +66,25 @@
       const render = () => renderer.render([first.getRenderable(), second.getRenderable()]);
       await renderer.mount(container, [first.getRenderable(), second.getRenderable()]);
       const firstArmBefore = first.getPartSnapshot('arm').transform.rotation;
-      first.setPartTransform('arm', { rotation: 0.65 });
+      const behavior = new CharacterBehaviorMachine(first, {
+        initialState: 'idle',
+        states: [
+          {
+            id: 'idle',
+            transitions: [{ event: 'move', target: 'moving' }],
+          },
+          {
+            id: 'moving',
+            actions: [{
+              id: 'swing-arm',
+              onUpdate: ({ character, elapsedMs }) =>
+                character.setPartTransform('arm', { rotation: 0.35 + elapsedMs / 1000 }),
+            }],
+          },
+        ],
+      });
+      behavior.send('move');
+      behavior.update(300);
       render();
       const firstArmAfter = first.getPartSnapshot('arm');
       const secondArmAfter = second.getPartSnapshot('arm');
@@ -78,6 +97,7 @@
           firstArmBefore,
           firstArmAfter,
           secondArmAfter,
+          behavior: behavior.snapshot,
           firstOrder: first.getRenderable().children[0].children.map((child) => child.id),
           firstBodyX: first.getPartSnapshot('body').transform.x,
           secondBodyX: second.getPartSnapshot('body').transform.x,
