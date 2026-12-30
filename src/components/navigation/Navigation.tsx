@@ -26,10 +26,12 @@ export function Navigation({ eventBus }: NavigationProps) {
 
   useEffect(() => {
     const sectionIdList = sectionIds.split('|').filter(Boolean) as NavigationSectionId[];
+    let disposed = false;
     const confirmSection = (
       sectionId: NavigationSectionId,
       source: 'initial' | 'hashchange' | 'intersection',
     ): void => {
+      if (disposed) return;
       activeSectionRef.current = sectionId;
       setActiveSection(sectionId);
       if (source === 'intersection' && window.location.hash !== `#${sectionId}`) {
@@ -39,12 +41,14 @@ export function Navigation({ eventBus }: NavigationProps) {
     };
 
     const updateActiveSection = () => {
+      if (disposed) return;
       suppressScrollUntilRef.current = performance.now() + 800;
       confirmSection(getInitialSection(), 'hashchange');
     };
     let scrollFrame: number | undefined;
     const syncVisibleSection = (): void => {
       scrollFrame = undefined;
+      if (disposed) return;
       if (performance.now() < suppressScrollUntilRef.current) {
         return;
       }
@@ -70,6 +74,7 @@ export function Navigation({ eventBus }: NavigationProps) {
       }
     };
     const handleScroll = (): void => {
+      if (disposed) return;
       if (scrollFrame === undefined) {
         scrollFrame = requestAnimationFrame(syncVisibleSection);
       }
@@ -83,6 +88,7 @@ export function Navigation({ eventBus }: NavigationProps) {
     if (typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
         (entries) => {
+          if (disposed) return;
           if (performance.now() < suppressScrollUntilRef.current) {
             return;
           }
@@ -107,6 +113,7 @@ export function Navigation({ eventBus }: NavigationProps) {
     }
 
     return () => {
+      disposed = true;
       window.removeEventListener('hashchange', updateActiveSection);
       window.removeEventListener('scroll', handleScroll);
       if (scrollFrame !== undefined) cancelAnimationFrame(scrollFrame);

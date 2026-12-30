@@ -121,6 +121,10 @@ La gestión de actividad, foco y visibilidad está documentada en [`activity-vis
 
 La API determinista de generación procedural está documentada en [`procedural-generation.md`](./docs/development/procedural-generation.md). Permite crear composiciones geométricas configurables con semillas, distribuciones y límites, y reutilizarlas mediante `GraphicalResourceRegistry` sin añadir una demostración visual permanente al Inicio.
 
+## Sistema de partículas RF-009
+
+El sistema de partículas geométricas está documentado en [`particle-system.md`](./docs/development/particle-system.md). Usa un pool finito, emisores configurables y una emisión temporal discreta al interactuar con el emblema, sin añadir tickers, canvas ni elementos permanentes.
+
 ## Calidad gráfica adaptable RF-032
 
 La arquitectura de perfiles y adaptación dinámica está documentada en [`graphics-quality.md`](./docs/development/graphics-quality.md). Aplica perfiles `reduced`, `medium` y `high` con DPR máximo 1.0, 1.5 y 2.0, respectivamente, usando muestras válidas de frames, histéresis y cooldown sin alterar las dimensiones lógicas del emblema.

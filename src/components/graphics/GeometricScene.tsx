@@ -4,6 +4,7 @@ import type { PortfolioEventMap } from '../../core/events/event-types';
 import type { ActivityVisibilityManager } from '../../core/activity/activity-visibility-manager';
 import type { GraphicsQualityManager } from '../../core/graphics-quality/graphics-quality-manager';
 import { getContinuousRotationEnd } from '../../core/animation/continuous-rotation';
+import { ParticleSystem } from '../../core/particles/particle-system';
 import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
 import type { CursorInteractionState } from '../../core/interaction/cursor-types';
 import { SceneManager } from '../../core/scenes/scene-manager';
@@ -139,6 +140,28 @@ function createGeometricScene(
     element: container,
     model: cursorModel,
   });
+  const particleSystem = new ParticleSystem(24);
+  particleSystem.registerEmitter({
+    id: 'home-click-burst',
+    primitive: 'circle',
+    maxParticles: 12,
+    lifetimeMs: { min: 350, max: 650 },
+    speed: { min: 25, max: 65 },
+    directionRadians: { min: 0, max: Math.PI * 2 },
+    size: { min: 2, max: 4 },
+    rotationSpeed: { min: -2, max: 2 },
+    style: {
+      fill: 0xff7900,
+      fillOpacity: 0.9,
+      stroke: 0xff7900,
+      strokeWidth: 1,
+      opacity: 0.9,
+      visible: true,
+    },
+    seed: 20261230,
+  });
+  let particlesAllowed = true;
+  let lastParticleFrameAt: number | undefined;
   let previousFrameAt: number | undefined;
   let responseTargets: ResponseTargets | undefined;
   const unsubscribeCursor = eventBus
@@ -147,15 +170,31 @@ function createGeometricScene(
         eventBus.subscribe('cursor.leave', resetCursorResponse),
         eventBus.subscribe('cursor.cancel', resetCursorResponse),
         eventBus.subscribe('cursor.reset', resetCursorResponse),
+        eventBus.subscribe('cursor.click', emitClickParticles),
       ]
     : [];
   const unsubscribeQuality = eventBus?.subscribe('graphics-quality.changed', (state) => {
     renderer.setResolution(state.profile.maxResolution);
     container.dataset.qualityProfile = state.profile.id;
+    particleSystem.setEmitterBudget(
+      'home-click-burst',
+      state.profile.id === 'reduced' ? 4 : state.profile.id === 'medium' ? 8 : 12,
+    );
+  });
+
+  const unsubscribeActivity = eventBus?.subscribe('activity.state-changed', (state) => {
+    particlesAllowed = state.decorativeAnimationAllowed;
   });
 
   const renderFrame = (): void => {
     const now = performance.now();
+    const delta = lastParticleFrameAt === undefined ? 0 : now - lastParticleFrameAt;
+    lastParticleFrameAt = now;
+    if (particleSystem.update(delta)) {
+      container.dataset.particleActiveCount = String(particleSystem.getActiveParticles().length);
+      renderer.renderDynamic(particleSystem.getGeometryNodes());
+      return;
+    }
     if (previousFrameAt !== undefined) {
       qualityManager?.recordFrame(now - previousFrameAt);
     }
@@ -267,12 +306,14 @@ function createGeometricScene(
         unsubscribe();
       }
       unsubscribeQuality?.();
+      unsubscribeActivity?.();
       resetCursorResponse();
       animation?.cancel();
       animation = undefined;
       renderer.destroy();
       registry.releaseInstance(instance.instanceId);
       registry.clear();
+      particleSystem.destroy();
       onRendererReady(false);
     },
   };
@@ -304,6 +345,20 @@ function createGeometricScene(
     responseTargets.center.x = 0;
     responseTargets.center.y = 0;
     renderer.renderFrame();
+  }
+
+  function emitClickParticles(state: CursorInteractionState): void {
+    if (!particlesAllowed) return;
+    const normalizedX = state.coordinates?.normalizedX ?? 0;
+    const normalizedY = state.coordinates?.normalizedY ?? 0;
+    const emitted = particleSystem.emit('home-click-burst', 6, {
+      x: ((normalizedX + 1) / 2) * 320,
+      y: ((normalizedY + 1) / 2) * 320,
+    });
+    if (emitted.length > 0) {
+      container.dataset.particleActiveCount = String(particleSystem.getActiveParticles().length);
+      renderer.renderDynamic(particleSystem.getGeometryNodes());
+    }
   }
 }
 
