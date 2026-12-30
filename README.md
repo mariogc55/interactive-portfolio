@@ -136,3 +136,7 @@ El núcleo de transformación geométrica está documentado en [`geometric-trans
 ## FÃ­sica bÃ¡sica RF-016
 
 El sistema fÃ­sico opt-in estÃ¡ documentado en [`basic-physics.md`](./docs/development/basic-physics.md). Usa un mundo 2D propio con paso fijo, cuerpos cÃ­rculo/caja, gravedad, fuerzas, impulsos, lÃ­mites y colisiones bÃ¡sicas. No se activa en el emblema de Inicio ni aÃ±ade controles o demostraciones permanentes.
+
+## ConstrucciÃ³n de personajes RF-011
+
+La arquitectura de personajes geomÃ©tricos estÃ¡ documentada en [`geometric-characters.md`](./docs/development/geometric-characters.md). Permite definir partes jerÃ¡rquicas reutilizables, pivotes, transformaciones locales, orden de renderizado e instancias independientes sobre las primitivas existentes. Se mantiene opt-in y no aÃ±ade personajes permanentes a Inicio.
