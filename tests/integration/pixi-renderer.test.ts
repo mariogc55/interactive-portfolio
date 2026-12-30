@@ -57,6 +57,8 @@ vi.mock('pixi.js', () => ({
 import { PixiGraphicsRenderer } from '../../src/infrastructure/graphics/pixi/pixi-graphics-renderer';
 import { generateProceduralComposition } from '../../src/core/procedural/procedural-generator';
 import { GraphicalResourceRegistry } from '../../src/core/resources/resource-registry';
+import { applyPhysicsPosition } from '../../src/core/physics/physics-geometry-binding';
+import { PhysicsWorld } from '../../src/core/physics/physics-world';
 
 const transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 } as const;
 const style = {
@@ -217,5 +219,30 @@ describe('PixiGraphicsRenderer', () => {
         value: originalDpr,
       });
     }
+  });
+
+  it('renders an opt-in physics fixture through the renderer lifecycle', async () => {
+    const world = new PhysicsWorld({ gravity: { x: 0, y: 0 }, fixedTimeStepMs: 10 });
+    const body = world.addBody({
+      id: 'physics-fixture',
+      shape: { kind: 'circle', radius: 8 },
+      position: { x: 10, y: 10 },
+      velocity: { x: 20, y: 0 },
+    });
+    const node: GeometryNode = {
+      id: 'physics-fixture',
+      kind: 'circle',
+      radius: 8,
+      transform,
+      style,
+    };
+    const renderer = new PixiGraphicsRenderer();
+    const container = document.createElement('div');
+    await renderer.mount(container, [node]);
+    world.update(10);
+    renderer.render([applyPhysicsPosition(body, node)]);
+    expect(mockApplication.instances.at(-1)?.stage.children).toHaveLength(1);
+    renderer.destroy();
+    world.destroy();
   });
 });
