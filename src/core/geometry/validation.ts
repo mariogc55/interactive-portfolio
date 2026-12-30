@@ -80,6 +80,8 @@ function validatePrimitive(primitive: GeometryPrimitive): readonly string[] {
       return primitive.sides >= 3 && Number.isInteger(primitive.sides) && primitive.radius > 0
         ? []
         : ['Polygons require at least three sides and a positive radius.'];
+    case 'contour':
+      return validateContour(primitive.points, primitive.closed ?? true);
     case 'line':
       return primitive.start.x !== primitive.end.x || primitive.start.y !== primitive.end.y
         ? []
@@ -89,4 +91,30 @@ function validatePrimitive(primitive: GeometryPrimitive): readonly string[] {
 
 function validateChildren(children: readonly GeometryNode[]): readonly string[] {
   return children.flatMap((child) => validateGeometry(child).errors);
+}
+
+function validateContour(
+  points: readonly { x: number; y: number }[],
+  closed: boolean,
+): readonly string[] {
+  if (points.length < (closed ? 3 : 2))
+    return [
+      closed
+        ? 'Closed contours require at least three points.'
+        : 'Open contours require at least two points.',
+    ];
+  if (!points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)))
+    return ['Contour points must contain finite coordinates.'];
+  if (closed && Math.abs(signedArea(points)) < Number.EPSILON)
+    return ['Closed contours must enclose a non-zero area.'];
+  return [];
+}
+
+function signedArea(points: readonly { x: number; y: number }[]): number {
+  return (
+    points.reduce((area, point, index) => {
+      const next = points[(index + 1) % points.length];
+      return area + point.x * next.y - next.x * point.y;
+    }, 0) / 2
+  );
 }

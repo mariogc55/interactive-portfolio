@@ -128,3 +128,7 @@ El sistema de partículas geométricas está documentado en [`particle-system.md
 ## Calidad gráfica adaptable RF-032
 
 La arquitectura de perfiles y adaptación dinámica está documentada en [`graphics-quality.md`](./docs/development/graphics-quality.md). Aplica perfiles `reduced`, `medium` y `high` con DPR máximo 1.0, 1.5 y 2.0, respectivamente, usando muestras válidas de frames, histéresis y cooldown sin alterar las dimensiones lógicas del emblema.
+
+## Transformación de figuras RF-010
+
+El núcleo de transformación geométrica está documentado en [`geometric-transformation.md`](./docs/development/geometric-transformation.md). Remuestrea contornos por perímetro, alinea orientación y punto inicial, interpola sus vértices con progreso normalizado y mantiene límites finitos. Es independiente de React, DOM, PixiJS y GSAP; el renderer solo recibe contornos cuando una escena lo solicita. No modifica el emblema aprobado ni añade una demostración permanente.
