@@ -53,6 +53,8 @@ vi.mock('pixi.js', () => ({
 }));
 
 import { PixiGraphicsRenderer } from '../../src/infrastructure/graphics/pixi/pixi-graphics-renderer';
+import { generateProceduralComposition } from '../../src/core/procedural/procedural-generator';
+import { GraphicalResourceRegistry } from '../../src/core/resources/resource-registry';
 
 const transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 } as const;
 const style = {
@@ -137,6 +139,39 @@ describe('PixiGraphicsRenderer', () => {
     await expect(renderer.mount(document.createElement('div'), [invalidGeometry])).rejects.toThrow(
       'Invalid geometry',
     );
+    renderer.destroy();
+  });
+
+  it('renders a procedural resource fixture through the registry without production demo state', async () => {
+    const registry = new GraphicalResourceRegistry();
+    const definition = generateProceduralComposition({
+      id: 'rf008-fixture',
+      seed: 7,
+      count: 3,
+      primitive: 'polygon',
+      distribution: 'ring',
+      bounds: { width: 320, height: 320 },
+      size: { min: 3, max: 5 },
+      style,
+    });
+    registry.register({
+      id: 'rf008-fixture',
+      name: 'RF-008 test fixture',
+      type: 'geometry',
+      definition,
+      metadata: { source: 'project-generated' },
+    });
+    const instance = registry.createInstance('rf008-fixture', 'rf008-test-instance');
+    const renderer = new PixiGraphicsRenderer();
+    const container = document.createElement('div');
+
+    await renderer.mount(container, [instance.definition]);
+
+    const application = mockApplication.instances.at(-1);
+    expect(application?.stage.children).toHaveLength(1);
+    expect(container.querySelector('canvas')).toBeTruthy();
+    expect(registry.releaseInstance(instance.instanceId)).toBe(true);
+    registry.clear();
     renderer.destroy();
   });
 });

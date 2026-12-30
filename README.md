@@ -116,3 +116,7 @@ La arquitectura multidispositivo está documentada en [`multidevice-interaction.
 ## Actividad y visibilidad RF-021
 
 La gestión de actividad, foco y visibilidad está documentada en [`activity-visibility.md`](./docs/development/activity-visibility.md). Usa un umbral provisional configurable de 30 segundos, Page Visibility API y eventos tipados sin detener la rotación aprobada únicamente por inactividad. La animación decorativa se pausa ante visibilidad oculta, foco perdido, pausa manual, movimiento reducido o escena no disponible.
+
+## Generación procedural RF-008
+
+La API determinista de generación procedural está documentada en [`procedural-generation.md`](./docs/development/procedural-generation.md). Permite crear composiciones geométricas configurables con semillas, distribuciones y límites, y reutilizarlas mediante `GraphicalResourceRegistry` sin añadir una demostración visual permanente al Inicio.

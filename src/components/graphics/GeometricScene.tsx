@@ -3,7 +3,6 @@ import type { EventBus } from '../../core/events/event-bus';
 import type { PortfolioEventMap } from '../../core/events/event-types';
 import type { ActivityVisibilityManager } from '../../core/activity/activity-visibility-manager';
 import { getContinuousRotationEnd } from '../../core/animation/continuous-rotation';
-import { generateProceduralComposition } from '../../core/procedural/procedural-generator';
 import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
 import type { CursorInteractionState } from '../../core/interaction/cursor-types';
 import { SceneManager } from '../../core/scenes/scene-manager';
@@ -119,35 +118,6 @@ function createGeometricScene(
     registry.register(resource);
   }
   const instance = registry.createInstance('rf002-geometric-emblem', 'geometric-scene-emblem');
-  const proceduralResource = {
-    id: 'rf008-home-decoration',
-    name: 'RF-008 generated home decoration',
-    type: 'geometry' as const,
-    definition: generateProceduralComposition({
-      id: 'rf008-home-decoration',
-      seed: 20261230,
-      count: 6,
-      primitive: 'polygon',
-      distribution: 'ring',
-      bounds: { width: 320, height: 320 },
-      size: { min: 3, max: 5 },
-      rotation: { min: 0, max: Math.PI },
-      style: {
-        fill: 0xff7900,
-        fillOpacity: 0.08,
-        stroke: 0xff7900,
-        strokeWidth: 1,
-        opacity: 0.35,
-        visible: true,
-      },
-    }),
-    metadata: { source: 'project-generated' as const, license: 'Project source code' },
-  };
-  registry.register(proceduralResource);
-  const proceduralInstance = registry.createInstance(
-    proceduralResource.id,
-    'rf008-home-decoration-instance',
-  );
   let animation: ReturnType<GsapAnimationAdapter['create']> | undefined;
   const cursorModel = new CursorInteractionModel<PortfolioEventMap>({ eventBus });
   const cursorController = new CursorInteractionController({
@@ -176,13 +146,8 @@ function createGeometricScene(
   return {
     async activate() {
       try {
-        await renderer.mount(container, [instance.definition, proceduralInstance.definition]);
+        await renderer.mount(container, [instance.definition]);
         onRendererReady(true);
-        container.dataset.proceduralCount = String(
-          proceduralResource.definition.kind === 'group'
-            ? proceduralResource.definition.children.length
-            : 0,
-        );
         const reducedMotion =
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         activityManager?.setReducedMotion(reducedMotion);
@@ -273,7 +238,6 @@ function createGeometricScene(
       animation = undefined;
       renderer.destroy();
       registry.releaseInstance(instance.instanceId);
-      registry.releaseInstance(proceduralInstance.instanceId);
       registry.clear();
       onRendererReady(false);
     },
