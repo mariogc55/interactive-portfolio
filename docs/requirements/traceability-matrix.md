@@ -90,3 +90,7 @@ Esta matriz es un registro inicial de planificación: ningún RF está implement
 - RF-032 pasa a **En revisión** con evidencia en `src/core/graphics-quality/`, `src/infrastructure/graphics/pixi/pixi-graphics-renderer.ts`, `tests/unit/graphics-quality.test.ts` y PR RF-032.
 
 Registrar referencia a archivo/caso de prueba, fecha, entorno, resultado, commit y PR. Los estados permitidos son Pendiente, En curso, En revisión, Integrado y Validado. Un requisito integrado no equivale a validado si aún faltan pruebas. Mantener limitaciones y criterios no verificados explícitos. No registrar resultados supuestos.
+
+### RF-010 — Evidencia de implementación
+
+RF-010 pasa a **En revisión** con evidencia en `src/core/geometry/transformation.ts`, `src/core/geometry/types.ts`, `tests/unit/transformation.test.ts`, `tests/integration/pixi-renderer.test.ts` y [`geometric-transformation.md`](../development/geometric-transformation.md). La escena Inicio no incorpora una demostración permanente.
