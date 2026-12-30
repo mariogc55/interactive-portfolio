@@ -19,6 +19,7 @@ test('applies the visual identity without horizontal overflow', async ({ page })
   expect(visualState.backgroundColor).toBe('rgb(0, 0, 0)');
   expect(visualState.accentColor).toBe('#ff7900');
   expect(visualState.hasHorizontalOverflow).toBe(false);
+  await expect(page.getByTestId('geometric-scene')).toHaveAttribute('data-procedural-count', '6');
   const canvasCount = await page.locator('canvas').count();
   expect(canvasCount).toBeLessThanOrEqual(1);
   if (canvasCount === 1) {
