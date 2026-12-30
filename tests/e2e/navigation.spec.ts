@@ -37,7 +37,11 @@ test('supports direct section links, reloads, and keyboard access', async ({ pag
 
 test('synchronizes active section and scene with manual scroll without adding history entries', async ({
   page,
-}) => {
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium-320x568',
+    'Scroll synchronization runs on a scrollable reference viewport.',
+  );
   await page.goto('./', { waitUntil: 'networkidle' });
   const initialHistoryLength = await page.evaluate(() => history.length);
 
