@@ -145,3 +145,7 @@ La arquitectura de personajes geomÃ©tricos estÃ¡ documentada en [`geometric-
 ## Comportamiento de personajes RF-012
 
 La máquina de comportamiento agnóstica está documentada en [`character-behavior.md`](./docs/development/character-behavior.md). Gestiona estados, acciones, transiciones por eventos o tiempo, prioridad, guards, pausa, cancelación y destrucción por instancia sobre `CharacterInstance`, sin ticker ni elementos permanentes en producción.
+
+## Seguimiento de personajes RF-013
+
+La arquitectura de seguimiento está documentada en [`character-tracking.md`](./docs/development/character-tracking.md). Permite adquirir y liberar objetivos, orientar sensores u ojos, desplazar cabeza o cuerpo con suavizado independiente del delta, límites, zona muerta, aproximación, pausa, cancelación y destrucción. Es opt-in, agnóstica y no añade personajes ni controles visibles a Inicio.

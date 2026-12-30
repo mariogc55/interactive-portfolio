@@ -6,6 +6,7 @@ type FixtureSnapshot = {
   firstArmAfter: { transform: { rotation: number }; pivot: { x: number; y: number } };
   secondArmAfter: { transform: { rotation: number } };
   behavior: { stateId: string; status: string; elapsedMs: number };
+  tracking: { targetAcquired: boolean; targetAvailable: boolean; distance: number };
   firstOrder: string[];
   firstBodyX: number;
   secondBodyX: number;
@@ -15,6 +16,7 @@ type FixtureHandle = {
   first: { destroy: () => void };
   second: { destroy: () => void };
   behavior: { destroy: () => void };
+  tracking: { destroy: () => void };
   renderer: { destroy: () => void };
   snapshot: () => FixtureSnapshot;
 };
@@ -32,6 +34,8 @@ test('renders two independent RF-011 characters with real PixiJS', async ({ page
   expect(state.firstArmAfter.transform.rotation).toBeCloseTo(0.65);
   expect(state.secondArmAfter.transform.rotation).toBeCloseTo(state.firstArmBefore);
   expect(state.behavior).toMatchObject({ stateId: 'moving', status: 'running', elapsedMs: 300 });
+  expect(state.tracking).toMatchObject({ targetAcquired: true, targetAvailable: true });
+  expect(state.tracking.distance).toBeCloseTo(80, 4);
   expect(state.firstArmAfter.pivot).toEqual({ x: 35, y: 0 });
   expect(state.firstOrder).toEqual([
     'rf011-first:part:body:geometry:body-geometry',
@@ -48,6 +52,7 @@ test('renders two independent RF-011 characters with real PixiJS', async ({ page
     fixture.first.destroy();
     fixture.second.destroy();
     fixture.behavior.destroy();
+    fixture.tracking.destroy();
     fixture.renderer.destroy();
   });
   expect(await page.locator('canvas').count()).toBe(0);

@@ -107,3 +107,8 @@ RF-011 pasa a **En revisión** con evidencia en `src/core/characters/`, `tests/u
 Estado: En revisión. Implementación en `src/core/characters/behavior-types.ts` y
 `src/core/characters/character-behavior.ts`; pruebas en `tests/unit/character-behavior.test.ts`,
 `tests/integration/pixi-renderer.test.ts` y `tests/fixtures/character-renderer.spec.ts`.
+### Evidencia RF-013
+
+Estado: En revisión. Implementación en `src/core/characters/tracking-types.ts` y
+`src/core/characters/character-tracking.ts`; pruebas en `tests/unit/character-tracking.test.ts`,
+`tests/fixtures/character-renderer.spec.ts` y `tests/performance/character-performance.test.ts`.

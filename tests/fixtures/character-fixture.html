@@ -20,6 +20,7 @@
     <script type="module">
       import { CharacterBuilder } from '/src/core/characters/character-builder.ts';
       import { CharacterBehaviorMachine } from '/src/core/characters/character-behavior.ts';
+      import { CharacterTrackingMachine } from '/src/core/characters/character-tracking.ts';
       import { PixiGraphicsRenderer } from '/src/infrastructure/graphics/pixi/pixi-graphics-renderer.ts';
 
       const transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 };
@@ -85,6 +86,16 @@
       });
       behavior.send('move');
       behavior.update(300);
+      let visitorPosition = { x: 320, y: 160 };
+      const tracking = new CharacterTrackingMachine(first, {
+        origin: () => first.getPartSnapshot('body').transform,
+        target: { getPosition: () => visitorPosition },
+        bindings: [{ partId: 'eye', kind: 'rotation', maxRotation: 0.7 }],
+        smoothingMs: 90,
+      });
+      tracking.update(100);
+      visitorPosition = { x: 150, y: 240 };
+      tracking.update(100);
       render();
       const firstArmAfter = first.getPartSnapshot('arm');
       const secondArmAfter = second.getPartSnapshot('arm');
@@ -92,6 +103,7 @@
         first,
         second,
         behavior,
+        tracking,
         renderer,
         snapshot: () => ({
           canvasCount: container.querySelectorAll('canvas').length,
@@ -99,6 +111,7 @@
           firstArmAfter,
           secondArmAfter,
           behavior: behavior.snapshot,
+          tracking: tracking.snapshot,
           firstOrder: first.getRenderable().children[0].children.map((child) => child.id),
           firstBodyX: first.getPartSnapshot('body').transform.x,
           secondBodyX: second.getPartSnapshot('body').transform.x,
