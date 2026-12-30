@@ -48,6 +48,23 @@ describe('GraphicsQualityManager', () => {
     expect(manager.currentProfile.id).toBe('high');
   });
 
+  it('recovers a higher profile with a stable 60 Hz interval', () => {
+    const now = 0;
+    const manager = new GraphicsQualityManager<GraphicsQualityEventMap>({
+      initialProfile: 'medium',
+      minimumSamples: 3,
+      cooldownMs: 0,
+      now: () => now,
+    });
+    manager.setSceneAvailable(true);
+
+    manager.recordFrame(16.67);
+    manager.recordFrame(16.67);
+    manager.recordFrame(16.67);
+
+    expect(manager.currentProfile.id).toBe('high');
+  });
+
   it('does not sample while the page is hidden or the scene is unavailable', () => {
     const manager = new GraphicsQualityManager<GraphicsQualityEventMap>({
       initialProfile: 'high',

@@ -36,6 +36,7 @@ const { MockApplication, MockContainer, MockGraphics, mockApplication } = vi.hoi
     readonly init = vi.fn(async () => undefined);
     readonly render = vi.fn();
     readonly destroy = vi.fn();
+    readonly renderer = { resolution: 1, resize: vi.fn() };
 
     constructor() {
       mockApplication.instances.push(this);
@@ -138,5 +139,36 @@ describe('PixiGraphicsRenderer', () => {
       'Invalid geometry',
     );
     renderer.destroy();
+  });
+
+  it('applies DPR quality profiles without changing CSS dimensions', async () => {
+    const originalDpr = window.devicePixelRatio;
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
+    try {
+      const container = document.createElement('div');
+      Object.defineProperties(container, {
+        clientWidth: { value: 320 },
+        clientHeight: { value: 180 },
+      });
+      const renderer = new PixiGraphicsRenderer();
+
+      await renderer.mount(container, []);
+      const application = mockApplication.instances.at(-1);
+      renderer.setResolution(1);
+      expect(application?.renderer.resolution).toBe(1);
+      renderer.setResolution(1.5);
+      expect(application?.renderer.resolution).toBe(1.5);
+      renderer.setResolution(2);
+      expect(application?.renderer.resolution).toBe(2);
+      expect(application?.renderer.resize).toHaveBeenCalledTimes(3);
+      expect(container.clientWidth).toBe(320);
+      expect(container.clientHeight).toBe(180);
+      renderer.destroy();
+    } finally {
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        value: originalDpr,
+      });
+    }
   });
 });
