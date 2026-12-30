@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>RF-011 Character Renderer Fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #000;
+      }
+      #fixture {
+        width: 640px;
+        height: 320px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="fixture" aria-label="RF-011 character renderer fixture"></div>
+    <script type="module">
+      import { CharacterBuilder } from '/src/core/characters/character-builder.ts';
+      import { PixiGraphicsRenderer } from '/src/infrastructure/graphics/pixi/pixi-graphics-renderer.ts';
+
+      const transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 };
+      const style = { fill: 0xff7900, stroke: 0xff7900, strokeWidth: 2, opacity: 1, visible: true };
+      const circle = (id, radius) => ({ id, kind: 'circle', radius, transform, style });
+      const rectangle = (id, width, height) => ({
+        id,
+        kind: 'rectangle',
+        width,
+        height,
+        transform,
+        style,
+      });
+      const definition = {
+        id: 'rf011-browser-fixture',
+        name: 'RF-011 Browser Fixture',
+        root: {
+          id: 'body',
+          geometry: { kind: 'inline', geometry: circle('body-geometry', 42) },
+          transform: { x: 150, y: 160 },
+          children: [
+            {
+              id: 'eye',
+              geometry: { kind: 'inline', geometry: circle('eye-geometry', 8) },
+              transform: { x: 20, y: -12 },
+              renderOrder: 1,
+            },
+            {
+              id: 'arm',
+              geometry: { kind: 'inline', geometry: rectangle('arm-geometry', 70, 14) },
+              transform: { x: 45, y: 10 },
+              pivot: { x: 35, y: 0 },
+              renderOrder: 2,
+            },
+          ],
+        },
+      };
+      const builder = new CharacterBuilder();
+      const first = builder.createInstance(definition, 'rf011-first');
+      const second = builder.createInstance(definition, 'rf011-second');
+      second.setPartTransform('body', { x: 480 });
+      const renderer = new PixiGraphicsRenderer({ stageLayout: () => ({ x: 0, y: 0, scale: 1 }) });
+      const container = document.querySelector('#fixture');
+      const render = () => renderer.render([first.getRenderable(), second.getRenderable()]);
+      await renderer.mount(container, [first.getRenderable(), second.getRenderable()]);
+      const firstArmBefore = first.getPartSnapshot('arm').transform.rotation;
+      first.setPartTransform('arm', { rotation: 0.65 });
+      render();
+      const firstArmAfter = first.getPartSnapshot('arm');
+      const secondArmAfter = second.getPartSnapshot('arm');
+      window.rf011Fixture = {
+        first,
+        second,
+        renderer,
+        snapshot: () => ({
+          canvasCount: container.querySelectorAll('canvas').length,
+          firstArmBefore,
+          firstArmAfter,
+          secondArmAfter,
+          firstOrder: first.getRenderable().children[0].children.map((child) => child.id),
+          firstBodyX: first.getPartSnapshot('body').transform.x,
+          secondBodyX: second.getPartSnapshot('body').transform.x,
+        }),
+      };
+      window.dispatchEvent(new Event('rf011-fixture-ready'));
+    </script>
+  </body>
+</html>
