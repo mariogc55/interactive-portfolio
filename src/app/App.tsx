@@ -8,6 +8,12 @@ import type { PortfolioEventMap } from '../core/events/event-types';
 import { ActivityVisibilityManager } from '../core/activity/activity-visibility-manager';
 import { GraphicsQualityManager } from '../core/graphics-quality/graphics-quality-manager';
 import { BrowserActivityController } from '../infrastructure/activity/browser-activity-controller';
+import { WebAudioAdapter } from '../infrastructure/audio/web-audio-adapter';
+import {
+  createHomeInteractionSound,
+  HOME_INTERACTION_SOUND_ID,
+} from '../infrastructure/audio/home-interaction-sound';
+import { AudioManager } from '../core/audio/audio-manager';
 import styles from './App.module.css';
 
 export type AppProps = {
@@ -24,6 +30,14 @@ export function App({ content: providedContent }: AppProps = {}) {
   const qualityManager = useRef(
     new GraphicsQualityManager<PortfolioEventMap>({ eventBus }),
   ).current;
+  const audioManager = useRef(
+    new AudioManager<PortfolioEventMap>({ adapter: new WebAudioAdapter(), eventBus }),
+  ).current;
+  const audioRegistered = useRef(false);
+  const audioEnabledRef = useRef(false);
+  const audioDestroyTimer = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined);
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [audioMuted, setAudioMuted] = useState(false);
   const pendingDestroy = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined);
   const handleRendererReady = useCallback((ready: boolean) => setRendererReady(ready), []);
 
@@ -43,8 +57,59 @@ export function App({ content: providedContent }: AppProps = {}) {
     };
   }, [activityManager, eventBus]);
 
+  const toggleAudio = useCallback(async () => {
+    try {
+      if (!audioEnabledRef.current || audioMuted) {
+        if (!audioManager.snapshot.unlocked) await audioManager.unlock();
+        if (!audioRegistered.current) {
+          await audioManager.register(createHomeInteractionSound());
+          audioRegistered.current = true;
+        }
+        audioManager.setMuted(false);
+        audioEnabledRef.current = true;
+        setAudioEnabled(true);
+        setAudioMuted(false);
+        return;
+      }
+      audioManager.setMuted(true);
+      setAudioMuted(true);
+    } catch {
+      audioEnabledRef.current = false;
+      setAudioEnabled(false);
+      setAudioMuted(false);
+    }
+  }, [audioManager, audioMuted]);
+
+  useEffect(() => {
+    if (audioDestroyTimer.current !== undefined) {
+      globalThis.clearTimeout(audioDestroyTimer.current);
+      audioDestroyTimer.current = undefined;
+    }
+    const unsubscribeClick = eventBus.subscribe('cursor.click', () => {
+      if (!audioEnabledRef.current) return;
+      void audioManager.play(HOME_INTERACTION_SOUND_ID, { volume: 0.18 }).catch(() => undefined);
+    });
+    const unsubscribeVisibility = eventBus.subscribe('visibility.changed', ({ visibility }) => {
+      audioManager.handleVisibility(visibility === 'visible');
+    });
+    return () => {
+      unsubscribeClick();
+      unsubscribeVisibility();
+      audioDestroyTimer.current = globalThis.setTimeout(() => {
+        audioManager.destroy();
+        audioDestroyTimer.current = undefined;
+      }, 0);
+    };
+  }, [audioManager, eventBus]);
+
   return (
-    <AppShell eventBus={eventBus} graphicReady={rendererReady}>
+    <AppShell
+      audioEnabled={audioEnabled}
+      audioMuted={audioMuted}
+      eventBus={eventBus}
+      graphicReady={rendererReady}
+      onToggleAudio={toggleAudio}
+    >
       <section
         aria-labelledby="portfolio-title"
         className={`${styles.section} ${styles.intro}`}

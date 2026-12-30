@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>RF-004 Web Audio Fixture</title>
+  </head>
+  <body>
+    <button id="unlock-audio" type="button">Enable fixture audio</button>
+    <script type="module">
+      import { AudioManager } from '/src/core/audio/audio-manager.ts';
+      import { WebAudioAdapter } from '/src/infrastructure/audio/web-audio-adapter.ts';
+
+      function createWav() {
+        const sampleRate = 44100;
+        const samples = Math.floor(sampleRate * 0.08);
+        const buffer = new ArrayBuffer(44 + samples * 2);
+        const view = new DataView(buffer);
+        const writeText = (offset, value) => [...value].forEach((character, index) => view.setUint8(offset + index, character.charCodeAt(0)));
+        writeText(0, 'RIFF');
+        view.setUint32(4, 36 + samples * 2, true);
+        writeText(8, 'WAVE');
+        writeText(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeText(36, 'data');
+        view.setUint32(40, samples * 2, true);
+        for (let index = 0; index < samples; index += 1) {
+          const envelope = Math.min(index / 500, (samples - index) / 500, 1);
+          view.setInt16(44 + index * 2, Math.sin(index * 0.2) * 0x1800 * envelope, true);
+        }
+        return buffer;
+      }
+
+      const adapter = new WebAudioAdapter();
+      const manager = new AudioManager({ adapter, maxConcurrentEffects: 2 });
+      const resource = { id: 'fixture-effect', category: 'effect', data: createWav() };
+      const state = { supported: adapter.supported, contextState: adapter.contextState, started: false, finished: false };
+      document.querySelector('#unlock-audio').addEventListener('click', async () => {
+        await manager.unlock();
+        await manager.register(resource);
+        const playback = await manager.play(resource.id, { volume: 0.1 });
+        state.contextState = adapter.contextState;
+        state.started = true;
+        window.rf004Fixture = { manager, adapter, state };
+        window.dispatchEvent(new Event('rf004-audio-started'));
+        await playback.finished;
+        state.finished = true;
+        window.dispatchEvent(new Event('rf004-audio-finished'));
+      });
+    </script>
+  </body>
+</html>

@@ -15,9 +15,17 @@ export function getInitialSection(): NavigationSectionId {
 
 export type NavigationProps = {
   readonly eventBus?: EventBus<PortfolioEventMap>;
+  readonly audioEnabled?: boolean;
+  readonly audioMuted?: boolean;
+  readonly onToggleAudio?: () => void;
 };
 
-export function Navigation({ eventBus }: NavigationProps) {
+export function Navigation({
+  eventBus,
+  audioEnabled = false,
+  audioMuted = false,
+  onToggleAudio,
+}: NavigationProps) {
   const [activeSection, setActiveSection] = useState<NavigationSectionId>(getInitialSection);
   const activeSectionRef = useRef(activeSection);
   const suppressScrollUntilRef = useRef(0);
@@ -149,6 +157,14 @@ export function Navigation({ eventBus }: NavigationProps) {
             ))}
           </ul>
         </nav>
+        <button
+          aria-pressed={audioEnabled && !audioMuted}
+          className={styles.audioControl}
+          onClick={onToggleAudio}
+          type="button"
+        >
+          {audioEnabled && !audioMuted ? 'Silenciar sonido' : 'Activar sonido'}
+        </button>
       </div>
     </header>
   );
