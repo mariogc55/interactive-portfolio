@@ -28,7 +28,7 @@ describe('EventBus React lifecycle integration', () => {
     act(() => bus.publish('ping', { value: 'first' }));
     expect(onPing).toHaveBeenCalledOnce();
 
-    view.unmount();
+    act(() => view.unmount());
     expect(bus.listenerCount('ping')).toBe(0);
     act(() => bus.publish('ping', { value: 'after-unmount' }));
     expect(onPing).toHaveBeenCalledOnce();
