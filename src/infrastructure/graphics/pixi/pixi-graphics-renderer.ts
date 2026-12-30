@@ -17,6 +17,7 @@ export class PixiGraphicsRenderer {
   private readonly displayObjects = new Map<string, Container | Graphics>();
   private application?: Application;
   private resizeObserver?: ResizeObserver;
+  private mountedContainer?: HTMLElement;
 
   constructor(options: PixiGraphicsRendererOptions = {}) {
     this.options = {
@@ -47,6 +48,7 @@ export class PixiGraphicsRenderer {
     });
 
     this.application = application;
+    this.mountedContainer = container;
     container.appendChild(application.canvas);
     this.positionStage(container);
     if (typeof ResizeObserver !== 'undefined') {
@@ -73,6 +75,21 @@ export class PixiGraphicsRenderer {
 
   renderFrame(): void {
     this.application?.render();
+  }
+
+  setResolution(maxResolution: number): void {
+    if (!this.application || !Number.isFinite(maxResolution) || maxResolution <= 0) {
+      return;
+    }
+    this.application.renderer.resolution = Math.min(window.devicePixelRatio || 1, maxResolution);
+    if (this.mountedContainer) {
+      this.application.renderer.resize(
+        this.mountedContainer.clientWidth,
+        this.mountedContainer.clientHeight,
+      );
+      this.positionStage(this.mountedContainer);
+    }
+    this.application.render();
   }
 
   getAnimatableTarget(id: string): AnimationTarget | undefined {
@@ -127,6 +144,7 @@ export class PixiGraphicsRenderer {
     this.displayObjects.clear();
     this.application?.destroy({ removeView: true }, { children: true });
     this.application = undefined;
+    this.mountedContainer = undefined;
   }
 
   private positionStage(container: HTMLElement): void {

@@ -85,5 +85,6 @@ Esta matriz es un registro inicial de planificación: ningún RF está implement
 
 - RF-031 pasa a **En revisión** con evidencia en `src/core/interaction/`, `src/infrastructure/interaction/cursor/`, `tests/unit/cursor-interaction.test.ts` y `tests/e2e/responsive.spec.ts`.
 - RF-021 pasa a **En revisión** con evidencia en `src/core/activity/`, `src/infrastructure/activity/`, `tests/unit/activity-visibility.test.ts` y PR RF-021.
+- RF-032 pasa a **En revisión** con evidencia en `src/core/graphics-quality/`, `src/infrastructure/graphics/pixi/pixi-graphics-renderer.ts`, `tests/unit/graphics-quality.test.ts` y PR RF-032.
 
 Registrar referencia a archivo/caso de prueba, fecha, entorno, resultado, commit y PR. Los estados permitidos son Pendiente, En curso, En revisión, Integrado y Validado. Un requisito integrado no equivale a validado si aún faltan pruebas. Mantener limitaciones y criterios no verificados explícitos. No registrar resultados supuestos.

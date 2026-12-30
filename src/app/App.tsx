@@ -6,6 +6,7 @@ import { getSiteContent } from '../content/site';
 import { EventBus } from '../core/events/event-bus';
 import type { PortfolioEventMap } from '../core/events/event-types';
 import { ActivityVisibilityManager } from '../core/activity/activity-visibility-manager';
+import { GraphicsQualityManager } from '../core/graphics-quality/graphics-quality-manager';
 import { BrowserActivityController } from '../infrastructure/activity/browser-activity-controller';
 import styles from './App.module.css';
 
@@ -19,6 +20,9 @@ export function App({ content: providedContent }: AppProps = {}) {
   const eventBus = useRef(new EventBus<PortfolioEventMap>()).current;
   const activityManager = useRef(
     new ActivityVisibilityManager<PortfolioEventMap>({ eventBus }),
+  ).current;
+  const qualityManager = useRef(
+    new GraphicsQualityManager<PortfolioEventMap>({ eventBus }),
   ).current;
   const pendingDestroy = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined);
   const handleRendererReady = useCallback((ready: boolean) => setRendererReady(ready), []);
@@ -58,6 +62,7 @@ export function App({ content: providedContent }: AppProps = {}) {
           <GeometricScene
             activityManager={activityManager}
             eventBus={eventBus}
+            qualityManager={qualityManager}
             onRendererReady={handleRendererReady}
           />
         </div>
