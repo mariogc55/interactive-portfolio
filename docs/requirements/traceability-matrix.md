@@ -102,3 +102,8 @@ RF-016 pasa a **En revisión** con evidencia en `src/core/physics/`, `tests/unit
 ### RF-011 — Evidencia de implementación
 
 RF-011 pasa a **En revisión** con evidencia en `src/core/characters/`, `tests/unit/character-builder.test.ts`, `tests/integration/pixi-renderer.test.ts` y [`geometric-characters.md`](../development/geometric-characters.md). La fixture es exclusiva de pruebas y no modifica la interfaz de producción.
+### Evidencia RF-012
+
+Estado: En revisión. Implementación en `src/core/characters/behavior-types.ts` y
+`src/core/characters/character-behavior.ts`; pruebas en `tests/unit/character-behavior.test.ts`,
+`tests/integration/pixi-renderer.test.ts` y `tests/fixtures/character-renderer.spec.ts`.

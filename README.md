@@ -140,3 +140,7 @@ El sistema fÃ­sico opt-in estÃ¡ documentado en [`basic-physics.md`](./docs/d
 ## ConstrucciÃ³n de personajes RF-011
 
 La arquitectura de personajes geomÃ©tricos estÃ¡ documentada en [`geometric-characters.md`](./docs/development/geometric-characters.md). Permite definir partes jerÃ¡rquicas reutilizables, pivotes, transformaciones locales, orden de renderizado e instancias independientes sobre las primitivas existentes. Se mantiene opt-in y no aÃ±ade personajes permanentes a Inicio.
+
+## Comportamiento de personajes RF-012
+
+La máquina de comportamiento agnóstica está documentada en [`character-behavior.md`](./docs/development/character-behavior.md). Gestiona estados, acciones, transiciones por eventos o tiempo, prioridad, guards, pausa, cancelación y destrucción por instancia sobre `CharacterInstance`, sin ticker ni elementos permanentes en producción.
