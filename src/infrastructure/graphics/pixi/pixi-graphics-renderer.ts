@@ -238,6 +238,11 @@ function drawPrimitive(graphics: Graphics, primitive: GeometryPrimitive): void {
       graphics.moveTo(primitive.start.x, primitive.start.y);
       graphics.lineTo(primitive.end.x, primitive.end.y);
       break;
+    case 'contour':
+      graphics.moveTo(primitive.points[0].x, primitive.points[0].y);
+      for (const point of primitive.points.slice(1)) graphics.lineTo(point.x, point.y);
+      if (primitive.closed ?? true) graphics.closePath();
+      break;
   }
 
   if ((primitive.style.fillOpacity ?? 0) > 0) {

@@ -120,6 +120,9 @@ export function cloneGeometryNode(node: GeometryNode): GeometryNode {
   if (primitive.kind === 'line') {
     return { ...primitive, start: { ...primitive.start }, end: { ...primitive.end } };
   }
+  if (primitive.kind === 'contour') {
+    return { ...primitive, points: primitive.points.map((point) => ({ ...point })) };
+  }
   return primitive;
 }
 

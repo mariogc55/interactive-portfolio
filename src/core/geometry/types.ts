@@ -36,6 +36,7 @@ export type GeometryPrimitive = {
       readonly vertices: readonly [Point, Point, Point];
     }
   | { readonly kind: 'polygon'; readonly sides: number; readonly radius: number }
+  | { readonly kind: 'contour'; readonly points: readonly Point[]; readonly closed?: boolean }
   | { readonly kind: 'line'; readonly start: Point; readonly end: Point }
 );
 
