@@ -59,6 +59,7 @@ import { generateProceduralComposition } from '../../src/core/procedural/procedu
 import { GraphicalResourceRegistry } from '../../src/core/resources/resource-registry';
 import { applyPhysicsPosition } from '../../src/core/physics/physics-geometry-binding';
 import { PhysicsWorld } from '../../src/core/physics/physics-world';
+import { CharacterBuilder } from '../../src/core/characters/character-builder';
 
 const transform = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 } as const;
 const style = {
@@ -244,5 +245,48 @@ describe('PixiGraphicsRenderer', () => {
     expect(mockApplication.instances.at(-1)?.stage.children).toHaveLength(1);
     renderer.destroy();
     world.destroy();
+  });
+
+  it('renders an independent hierarchical character fixture through Pixi lifecycle', async () => {
+    const character = new CharacterBuilder().createInstance(
+      {
+        id: 'rf011-fixture-character',
+        name: 'RF-011 fixture',
+        root: {
+          id: 'body',
+          geometry: {
+            kind: 'inline',
+            geometry: { id: 'body-geometry', kind: 'circle', radius: 20, transform, style },
+          },
+          children: [
+            {
+              id: 'arm',
+              geometry: {
+                kind: 'inline',
+                geometry: {
+                  id: 'arm-geometry',
+                  kind: 'rectangle',
+                  width: 20,
+                  height: 5,
+                  transform,
+                  style,
+                },
+              },
+              transform: { x: 20, y: 0, rotation: 0.25 },
+              pivot: { x: 10, y: 0 },
+            },
+          ],
+        },
+      },
+      'rf011-fixture-instance',
+    );
+    const renderer = new PixiGraphicsRenderer();
+    const container = document.createElement('div');
+    await renderer.mount(container, [character.getRenderable()]);
+    character.setPartTransform('arm', { rotation: 0.5 });
+    renderer.render([character.getRenderable()]);
+    expect(mockApplication.instances.at(-1)?.stage.children).toHaveLength(1);
+    renderer.destroy();
+    character.destroy();
   });
 });
