@@ -152,4 +152,4 @@ La arquitectura de seguimiento está documentada en [`character-tracking.md`](./
 
 ## Sistema de audio RF-004
 
-La arquitectura de audio está documentada en [`audio-system.md`](./docs/development/audio-system.md). Usa un núcleo tipado y un adaptador Web Audio API, requiere desbloqueo explícito por interacción del visitante, separa volúmenes de música/efectos, limita concurrencia y libera todos los recursos sin añadir controles visibles ni audio automático a Inicio.
+La arquitectura de audio está documentada en [`audio-system.md`](./docs/development/audio-system.md). Usa un núcleo tipado y un adaptador Web Audio API, requiere desbloqueo explícito por interacción del visitante, separa volúmenes de música/efectos, limita concurrencia y libera todos los recursos. La aplicación real integra un efecto breve al click intencional del emblema y un control accesible discreto de activar/silenciar, sin audio automático ni música de fondo.

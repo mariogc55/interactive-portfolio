@@ -102,18 +102,24 @@ RF-016 pasa a **En revisión** con evidencia en `src/core/physics/`, `tests/unit
 ### RF-011 — Evidencia de implementación
 
 RF-011 pasa a **En revisión** con evidencia en `src/core/characters/`, `tests/unit/character-builder.test.ts`, `tests/integration/pixi-renderer.test.ts` y [`geometric-characters.md`](../development/geometric-characters.md). La fixture es exclusiva de pruebas y no modifica la interfaz de producción.
+
 ### Evidencia RF-012
 
 Estado: En revisión. Implementación en `src/core/characters/behavior-types.ts` y
 `src/core/characters/character-behavior.ts`; pruebas en `tests/unit/character-behavior.test.ts`,
 `tests/integration/pixi-renderer.test.ts` y `tests/fixtures/character-renderer.spec.ts`.
+
 ### Evidencia RF-013
 
 Estado: En revisión. Implementación en `src/core/characters/tracking-types.ts` y
 `src/core/characters/character-tracking.ts`; pruebas en `tests/unit/character-tracking.test.ts`,
 `tests/fixtures/character-renderer.spec.ts` y `tests/performance/character-performance.test.ts`.
+
 ### Evidencia RF-004
 
 Estado: En revisión. Implementación en `src/core/audio/` y `src/infrastructure/audio/`; pruebas en
 `tests/unit/audio-manager.test.ts`, `tests/fixtures/audio-renderer.spec.ts` y
 `tests/performance/audio-performance.test.ts`.
+
+Integración real: `src/app/App.tsx`, `src/components/navigation/Navigation.tsx`,
+`src/infrastructure/audio/home-interaction-sound.ts` y `tests/e2e/audio-interaction.spec.ts`.

@@ -71,3 +71,14 @@ usa un WAV PCM corto generado en memoria únicamente para verificar el camino re
 La suite de audio respeta la separación del proyecto: unit/integration en Vitest general, benchmarks
 en el perfil independiente, E2E de producción con preview y fixture específica con Vite dev.
 
+## Integración real RF-004
+
+`App` crea una única instancia compartida de `AudioManager<PortfolioEventMap>` con
+`WebAudioAdapter`. El botón accesible de la cabecera es el único punto de desbloqueo y alterna
+activación/silenciamiento. El efecto `home-interaction-effect` se registra solo después del primer
+desbloqueo. El listener de `cursor.click` ya existente en el EventBus solicita la reproducción; no se
+añade un listener nuevo al canvas ni se reproduce audio por carga, movimiento de cursor o navegación.
+
+La integración escucha `visibility.changed` para pausar y reanudar reproducciones. El cleanup de
+`App` destruye el manager con una ventana idempotente compatible con React StrictMode. El control
+usa HTML nativo, teclado y touch, y conserva la estética negra/naranja mediante CSS Modules.

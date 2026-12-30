@@ -83,6 +83,27 @@
   transform: scaleX(1);
 }
 
+.audioControl {
+  min-height: var(--touch-target-min);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-small);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease);
+}
+
+.audioControl:hover,
+.audioControl:focus-visible,
+.audioControl[aria-pressed='true'] {
+  color: var(--color-text-primary);
+  border-color: var(--color-accent);
+}
+
 @media (max-width: 48rem) {
   .navigationBar {
     align-items: flex-start;

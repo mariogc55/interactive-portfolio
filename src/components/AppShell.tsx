@@ -9,12 +9,18 @@ type AppShellProps = {
   children: ReactNode;
   graphicReady?: boolean;
   eventBus?: EventBus<PortfolioEventMap>;
+  audioEnabled?: boolean;
+  audioMuted?: boolean;
+  onToggleAudio?: () => void;
 };
 
 export function AppShell({
   children,
   graphicReady = false,
   eventBus: providedEventBus,
+  audioEnabled = false,
+  audioMuted = false,
+  onToggleAudio,
 }: AppShellProps) {
   const localEventBus = useRef(new EventBus<PortfolioEventMap>()).current;
   const eventBus = providedEventBus ?? localEventBus;
@@ -26,7 +32,12 @@ export function AppShell({
       <a className={styles.skipLink} href="#main-content">
         Saltar al contenido principal
       </a>
-      <Navigation eventBus={eventBus} />
+      <Navigation
+        audioEnabled={audioEnabled}
+        audioMuted={audioMuted}
+        eventBus={eventBus}
+        onToggleAudio={onToggleAudio}
+      />
       <div
         aria-hidden="true"
         className={`${styles.marker} ${graphicReady ? styles.markerHidden : ''}`}
