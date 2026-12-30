@@ -12,11 +12,4 @@ export type PortfolioEventMap = ActivityEventMap &
       readonly sectionId: NavigationSectionId;
       readonly source: 'initial' | 'hashchange' | 'intersection';
     };
-    'animation.control-requested': {
-      readonly action: 'pause' | 'resume';
-    };
-    'animation.control-state-changed': {
-      readonly available: boolean;
-      readonly paused: boolean;
-    };
   };

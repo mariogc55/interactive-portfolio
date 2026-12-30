@@ -41,10 +41,6 @@ export function GeometricScene({
       create: () =>
         createGeometricScene(container, onRendererReady, eventBus, activityManager, (control) => {
           animationControlRef.current = control;
-          eventBus?.publish('animation.control-state-changed', {
-            available: Boolean(control),
-            paused: false,
-          });
         }),
     });
     for (const sectionId of ['profile', 'skills', 'projects']) {
@@ -63,25 +59,9 @@ export function GeometricScene({
         if (sectionId !== 'home') {
           animationControlRef.current = undefined;
         }
-        eventBus?.publish('animation.control-state-changed', {
-          available: sectionId === 'home',
-          paused: false,
-        });
         void manager.activate(sectionId).catch(() => onRendererReady(false));
       },
     );
-    const unsubscribeControl = eventBus?.subscribe('animation.control-requested', ({ action }) => {
-      activityManager?.setManualPaused(action === 'pause');
-      if (action === 'pause') {
-        animationControlRef.current?.pause();
-      } else {
-        animationControlRef.current?.resume();
-      }
-      eventBus?.publish('animation.control-state-changed', {
-        available: Boolean(animationControlRef.current),
-        paused: action === 'pause',
-      });
-    });
     const unsubscribeActivity = eventBus?.subscribe('activity.state-changed', (state) => {
       if (!animationControlRef.current || state.manualPaused || state.reducedMotion) {
         return;
@@ -99,7 +79,6 @@ export function GeometricScene({
 
     return () => {
       unsubscribeNavigation?.();
-      unsubscribeControl?.();
       unsubscribeActivity?.();
       if (!activityManager?.isDestroyed) {
         activityManager?.setSceneAvailable(false);

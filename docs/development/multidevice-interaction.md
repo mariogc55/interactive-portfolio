@@ -11,7 +11,7 @@ Las capacidades expuestas por `InputCapabilities` se basan en Pointer Events, `n
 - `mouse`: hover, movimiento, clic y liberación.
 - `touch`: `pointerdown`, `pointermove`, `pointerup` y `pointercancel`.
 - `pen`: hover y contacto mediante Pointer Events.
-- `keyboard`: navegación HTML nativa, foco visible y control accesible de pausa/reanudación en cabecera.
+- `keyboard`: navegación HTML nativa y foco visible; no se añade un control visual de animación a la cabecera en RF-021.
 
 Los eventos `cursor.enter`, `cursor.move`, `cursor.click`, `cursor.leave`, `cursor.cancel`, `cursor.reset` y `cursor.contact-ended` llevan el estado con `pointerType`, `pointerId`, contacto, coordenadas locales/normalizadas, velocidad y dirección.
 
