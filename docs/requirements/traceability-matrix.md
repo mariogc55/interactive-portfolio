@@ -112,3 +112,8 @@ Estado: En revisión. Implementación en `src/core/characters/behavior-types.ts`
 Estado: En revisión. Implementación en `src/core/characters/tracking-types.ts` y
 `src/core/characters/character-tracking.ts`; pruebas en `tests/unit/character-tracking.test.ts`,
 `tests/fixtures/character-renderer.spec.ts` y `tests/performance/character-performance.test.ts`.
+### Evidencia RF-004
+
+Estado: En revisión. Implementación en `src/core/audio/` y `src/infrastructure/audio/`; pruebas en
+`tests/unit/audio-manager.test.ts`, `tests/fixtures/audio-renderer.spec.ts` y
+`tests/performance/audio-performance.test.ts`.
