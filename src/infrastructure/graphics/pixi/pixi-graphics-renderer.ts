@@ -77,6 +77,16 @@ export class PixiGraphicsRenderer {
     this.application?.render();
   }
 
+  renderDynamic(nodes: readonly GeometryNode[]): void {
+    if (!this.application) {
+      return;
+    }
+    for (const node of nodes) {
+      this.renderNode(node, this.application.stage);
+    }
+    this.application.render();
+  }
+
   setResolution(maxResolution: number): void {
     if (!this.application || !Number.isFinite(maxResolution) || maxResolution <= 0) {
       return;
