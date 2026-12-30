@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { EventBus } from '../../core/events/event-bus';
 import type { PortfolioEventMap } from '../../core/events/event-types';
 import type { ActivityVisibilityManager } from '../../core/activity/activity-visibility-manager';
+import type { GraphicsQualityManager } from '../../core/graphics-quality/graphics-quality-manager';
 import { getContinuousRotationEnd } from '../../core/animation/continuous-rotation';
 import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
 import type { CursorInteractionState } from '../../core/interaction/cursor-types';
@@ -17,6 +18,7 @@ import styles from './GeometricScene.module.css';
 export type GeometricSceneProps = {
   readonly activityManager?: ActivityVisibilityManager<PortfolioEventMap>;
   readonly eventBus?: EventBus<PortfolioEventMap>;
+  readonly qualityManager?: GraphicsQualityManager<PortfolioEventMap>;
   readonly onRendererReady: (ready: boolean) => void;
 };
 
@@ -24,6 +26,7 @@ export function GeometricScene({
   activityManager,
   eventBus,
   onRendererReady,
+  qualityManager,
 }: GeometricSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationControlRef = useRef<AnimationControl | undefined>(undefined);
@@ -39,9 +42,16 @@ export function GeometricScene({
     manager.register({
       id: 'home',
       create: () =>
-        createGeometricScene(container, onRendererReady, eventBus, activityManager, (control) => {
-          animationControlRef.current = control;
-        }),
+        createGeometricScene(
+          container,
+          onRendererReady,
+          eventBus,
+          activityManager,
+          (control) => {
+            animationControlRef.current = control;
+          },
+          qualityManager,
+        ),
     });
     for (const sectionId of ['profile', 'skills', 'projects']) {
       manager.register({
@@ -56,6 +66,7 @@ export function GeometricScene({
         if (!activityManager?.isDestroyed) {
           activityManager?.setSceneAvailable(sectionId === 'home');
         }
+        qualityManager?.setSceneAvailable(sectionId === 'home');
         if (sectionId !== 'home') {
           animationControlRef.current = undefined;
         }
@@ -63,6 +74,7 @@ export function GeometricScene({
       },
     );
     const unsubscribeActivity = eventBus?.subscribe('activity.state-changed', (state) => {
+      qualityManager?.setPageVisible(state.visibility === 'visible');
       if (!animationControlRef.current || state.manualPaused || state.reducedMotion) {
         return;
       }
@@ -75,6 +87,7 @@ export function GeometricScene({
     if (!activityManager?.isDestroyed) {
       activityManager?.setSceneAvailable(getInitialSection() === 'home');
     }
+    qualityManager?.setSceneAvailable(getInitialSection() === 'home');
     void manager.activate(getInitialSection()).catch(() => onRendererReady(false));
 
     return () => {
@@ -83,11 +96,12 @@ export function GeometricScene({
       if (!activityManager?.isDestroyed) {
         activityManager?.setSceneAvailable(false);
       }
+      qualityManager?.setSceneAvailable(false);
       animationControlRef.current = undefined;
       onRendererReady(false);
       void manager.dispose();
     };
-  }, [activityManager, eventBus, onRendererReady]);
+  }, [activityManager, eventBus, onRendererReady, qualityManager]);
 
   return (
     <div
@@ -105,6 +119,7 @@ function createGeometricScene(
   eventBus?: EventBus<PortfolioEventMap>,
   activityManager?: ActivityVisibilityManager<PortfolioEventMap>,
   onAnimationControl?: (control: AnimationControl | undefined) => void,
+  qualityManager?: GraphicsQualityManager<PortfolioEventMap>,
 ) {
   const renderer = new PixiGraphicsRenderer({
     stageLayout: ({ width, height }) => {
@@ -124,6 +139,7 @@ function createGeometricScene(
     element: container,
     model: cursorModel,
   });
+  let previousFrameAt: number | undefined;
   let responseTargets: ResponseTargets | undefined;
   const unsubscribeCursor = eventBus
     ? [
@@ -133,6 +149,19 @@ function createGeometricScene(
         eventBus.subscribe('cursor.reset', resetCursorResponse),
       ]
     : [];
+  const unsubscribeQuality = eventBus?.subscribe('graphics-quality.changed', (state) => {
+    renderer.setResolution(state.profile.maxResolution);
+    container.dataset.qualityProfile = state.profile.id;
+  });
+
+  const renderFrame = (): void => {
+    const now = performance.now();
+    if (previousFrameAt !== undefined) {
+      qualityManager?.recordFrame(now - previousFrameAt);
+    }
+    previousFrameAt = now;
+    renderer.renderFrame();
+  };
 
   const pauseAnimation = (): void => {
     animation?.pause();
@@ -151,6 +180,10 @@ function createGeometricScene(
         const reducedMotion =
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         activityManager?.setReducedMotion(reducedMotion);
+        if (qualityManager) {
+          renderer.setResolution(qualityManager.currentProfile.maxResolution);
+          container.dataset.qualityProfile = qualityManager.currentProfile.id;
+        }
         if (reducedMotion || typeof renderer.getAnimatableTarget !== 'function') {
           container.dataset.animationState = reducedMotion ? 'reduced-motion' : 'static';
           return;
@@ -169,7 +202,7 @@ function createGeometricScene(
         animation = adapter.create({
           paused: true,
           repeat: -1,
-          onUpdate: () => renderer.renderFrame(),
+          onUpdate: renderFrame,
           steps: [
             {
               target: square,
@@ -233,6 +266,7 @@ function createGeometricScene(
       for (const unsubscribe of unsubscribeCursor) {
         unsubscribe();
       }
+      unsubscribeQuality?.();
       resetCursorResponse();
       animation?.cancel();
       animation = undefined;
