@@ -34,3 +34,34 @@ test('supports direct section links, reloads, and keyboard access', async ({ pag
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido principal' })).toBeFocused();
 });
+
+test('synchronizes active section and scene with manual scroll without adding history entries', async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium-320x568',
+    'Scroll synchronization runs on a scrollable reference viewport.',
+  );
+  await page.goto('./', { waitUntil: 'networkidle' });
+  const initialHistoryLength = await page.evaluate(() => history.length);
+
+  await page.waitForTimeout(900);
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+  await expect(page.getByRole('link', { name: 'Proyectos' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.getByTestId('geometric-scene').locator('canvas')).toHaveCount(0);
+  expect(await page.evaluate(() => history.length)).toBe(initialHistoryLength);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/#home$/);
+  await expect(page.getByTestId('geometric-scene').locator('canvas')).toHaveCount(1);
+});

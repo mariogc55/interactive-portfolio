@@ -37,6 +37,7 @@ Los dominios de cursor, toque, teclado, scroll, redimensionamiento, visibilidad,
 
 El `EventBus` también transporta los estados de cursor y las solicitudes/estados del control de animación. `CursorInteractionController` publica estados provenientes de Pointer Events; la navegación y `GeometricScene` consumen esos eventos sin acoplarse al DOM ni duplicar controladores.
 
+RF-021 añade estados tipados de actividad, visibilidad y foco. El adaptador de navegador escucha Page Visibility API y eventos de ventana, mientras el modelo decide las prioridades sin recibir referencias DOM.
 ## Política de distribución
 
 - Distribución síncrona.

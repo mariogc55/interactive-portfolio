@@ -42,7 +42,7 @@ GSAP modifica proxies de transformación que apuntan a objetos PixiJS existentes
 
 La timeline se crea después de que el renderer esté listo y se cancela antes de destruir recursos. React StrictMode, desmontaje, fallback y errores del renderer conservan el ciclo de vida de RF-002/RF-007.
 
-La pausa accesible se expone como un icono pequeño en la cabecera, fuera del hero. El control usa eventos tipados y no altera el contrato de las animaciones finitas.
+Las APIs internas de pausa/reanudación permanecen disponibles para visibilidad, foco y ciclo de vida, pero RF-021 no expone controles visibles de reproducción en la cabecera. La evaluación de pausa accesible para el visitante queda pendiente de RF-033/RF-034.
 
 ## Rendimiento y límites
 
