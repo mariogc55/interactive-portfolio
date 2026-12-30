@@ -8,5 +8,6 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/performance/**/*.test.{ts,tsx}'],
     testTimeout: 75_000,
+    exclude: ['node_modules', 'dist'],
   },
 });

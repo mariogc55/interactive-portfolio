@@ -36,6 +36,7 @@ npm run test
 npm run test:watch
 npm run test:coverage
 npm run test:e2e
+npm run test:performance
 ```
 
 Las pruebas unitarias y de integración usan Vitest con jsdom y React Testing Library. Las pruebas E2E y de accesibilidad usan Playwright y axe-core contra una previsualización de producción bajo `/interactive-portfolio/`. `test:e2e` compila antes de iniciar el servidor de previsualización. La primera ejecución E2E requiere instalar Chromium con `npx playwright install chromium`; los navegadores se almacenan fuera del repositorio.

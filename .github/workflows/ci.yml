@@ -58,6 +58,9 @@ jobs:
       - name: Run unit and integration tests
         run: npm run test
 
+      - name: Run performance tests
+        run: npm run test:performance
+
       - name: Collect coverage
         run: npm run test:coverage
 
