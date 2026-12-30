@@ -10,7 +10,7 @@ export type PortfolioEventMap = ActivityEventMap &
     };
     'navigation.section-confirmed': {
       readonly sectionId: NavigationSectionId;
-      readonly source: 'initial' | 'hashchange';
+      readonly source: 'initial' | 'hashchange' | 'intersection';
     };
     'animation.control-requested': {
       readonly action: 'pause' | 'resume';

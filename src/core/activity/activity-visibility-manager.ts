@@ -39,8 +39,9 @@ export class ActivityVisibilityManager<Events extends ActivityEventMap> {
       throw new Error('Inactivity timeout must be a finite positive number.');
     }
     this.now = options.now ?? Date.now;
-    this.schedule = options.setTimeout ?? globalThis.setTimeout;
-    this.cancel = options.clearTimeout ?? globalThis.clearTimeout;
+    this.schedule =
+      options.setTimeout ?? ((callback, delay) => globalThis.setTimeout(callback, delay));
+    this.cancel = options.clearTimeout ?? ((handle) => globalThis.clearTimeout(handle));
   }
 
   get currentState(): ActivityVisibilityState {
