@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CharacterBehaviorMachine } from '../../src/core/characters/character-behavior';
 import { CharacterBuilder } from '../../src/core/characters/character-builder';
+import { CharacterTrackingMachine } from '../../src/core/characters/character-tracking';
 import type { CharacterDefinition } from '../../src/core/characters/character-types';
 import { validateGeometry } from '../../src/core/geometry/validation';
 
@@ -60,15 +61,18 @@ describe('Character construction performance fixture', () => {
       renderedFrames: number;
       updateMs: number;
       behaviorUpdates: number;
+      trackingUpdates: number;
     }> = [];
     const startedAt = performance.now();
     let loadIndex = -1;
     let characters: ReturnType<typeof builder.createInstance>[] = [];
     let behaviors: CharacterBehaviorMachine[] = [];
+    let trackers: CharacterTrackingMachine[] = [];
     let callbacks = 0;
     let renderedFrames = 0;
     let updateMs = 0;
     let behaviorUpdates = 0;
+    let trackingUpdates = 0;
 
     while (performance.now() - startedAt < 60_000) {
       const elapsed = performance.now() - startedAt;
@@ -81,9 +85,11 @@ describe('Character construction performance fixture', () => {
             renderedFrames,
             updateMs,
             behaviorUpdates,
+            trackingUpdates,
           });
         for (const character of characters) character.destroy();
         for (const behavior of behaviors) behavior.destroy();
+        for (const tracker of trackers) tracker.destroy();
         loadIndex = nextLoadIndex;
         characters = Array.from({ length: loads[loadIndex] }, (_, index) =>
           builder.createInstance(definition, `performance-${loadIndex}-${index}`),
@@ -110,18 +116,30 @@ describe('Character construction performance fixture', () => {
             }),
         );
         for (const behavior of behaviors) behavior.send('activate');
+        trackers = characters.map(
+          (character) =>
+            new CharacterTrackingMachine(character, {
+              origin: () => character.getPartSnapshot('body').transform,
+              target: { getPosition: () => ({ x: 100, y: 100 }) },
+              bindings: [{ partId: 'head', kind: 'rotation', maxRotation: 0.75 }],
+              smoothingMs: 120,
+            }),
+        );
         callbacks = 0;
         renderedFrames = 0;
         updateMs = 0;
         behaviorUpdates = 0;
+        trackingUpdates = 0;
       }
 
       const updateStartedAt = performance.now();
       for (const [index, character] of characters.entries()) {
         behaviors[index].update(16);
+        trackers[index].update(16);
         expect(validateGeometry(character.getRenderable()).valid).toBe(true);
       }
       behaviorUpdates += characters.length;
+      trackingUpdates += characters.length;
       updateMs += performance.now() - updateStartedAt;
       callbacks += 1;
       renderedFrames += characters.length;
@@ -134,9 +152,11 @@ describe('Character construction performance fixture', () => {
         renderedFrames,
         updateMs,
         behaviorUpdates,
+        trackingUpdates,
       });
     for (const character of characters) character.destroy();
     for (const behavior of behaviors) behavior.destroy();
+    for (const tracker of trackers) tracker.destroy();
 
     const wallTimeMs = performance.now() - startedAt;
     console.info('CHARACTER_PERFORMANCE', JSON.stringify({ wallTimeMs, metrics }));
@@ -147,7 +167,8 @@ describe('Character construction performance fixture', () => {
         (metric) =>
           metric.callbacks > 0 &&
           metric.renderedFrames >= metric.callbacks * metric.characters &&
-          metric.behaviorUpdates >= metric.callbacks * metric.characters,
+          metric.behaviorUpdates >= metric.callbacks * metric.characters &&
+          metric.trackingUpdates >= metric.callbacks * metric.characters,
       ),
     ).toBe(true);
     expect(metrics.every((metric) => metric.updateMs >= 0)).toBe(true);
