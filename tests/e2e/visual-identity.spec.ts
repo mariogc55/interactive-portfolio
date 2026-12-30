@@ -92,6 +92,23 @@ test('keeps real PixiJS animation active across multiple cycles', async ({ page 
   expect(secondCycle).not.toBe(firstCycle);
 });
 
+test('applies a valid adaptive graphics profile to the real renderer', async ({ page }) => {
+  await page.goto('./', { waitUntil: 'networkidle' });
+
+  const scene = page.getByTestId('geometric-scene');
+  await expect(scene).toHaveAttribute('data-quality-profile', /^(high|medium|reduced)$/);
+  const metrics = await page.locator('canvas').evaluate((canvas) => ({
+    width: canvas.width,
+    height: canvas.height,
+    clientWidth: canvas.clientWidth,
+    clientHeight: canvas.clientHeight,
+  }));
+  expect(metrics.width).toBeGreaterThan(0);
+  expect(metrics.height).toBeGreaterThan(0);
+  expect(metrics.clientWidth).toBeGreaterThan(0);
+  expect(metrics.clientHeight).toBeGreaterThan(0);
+});
+
 async function canvasChecksum(page: Page): Promise<number> {
   const image = await page.locator('canvas').screenshot({ animations: 'disabled' });
   let total = 0;
