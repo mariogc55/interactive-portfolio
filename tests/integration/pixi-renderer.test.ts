@@ -26,6 +26,7 @@ const { MockApplication, MockContainer, MockGraphics, mockApplication } = vi.hoi
     regularPoly = vi.fn(() => this);
     moveTo = vi.fn(() => this);
     lineTo = vi.fn(() => this);
+    closePath = vi.fn(() => this);
     fill = vi.fn(() => this);
     stroke = vi.fn(() => this);
   }
@@ -84,6 +85,17 @@ const primitives: readonly GeometryNode[] = [
   },
   { id: 'polygon', kind: 'polygon', sides: 6, radius: 10, transform, style },
   { id: 'line', kind: 'line', start: { x: 0, y: 0 }, end: { x: 10, y: 10 }, transform, style },
+  {
+    id: 'contour',
+    kind: 'contour',
+    points: [
+      { x: -5, y: -5 },
+      { x: 5, y: -5 },
+      { x: 0, y: 5 },
+    ],
+    transform,
+    style,
+  },
   {
     id: 'group',
     kind: 'group',
