@@ -109,6 +109,15 @@ test('applies a valid adaptive graphics profile to the real renderer', async ({ 
   expect(metrics.clientHeight).toBeGreaterThan(0);
 });
 
+test('emits and expires a bounded particle burst on intentional click', async ({ page }) => {
+  await page.goto('./', { waitUntil: 'networkidle' });
+  const scene = page.getByTestId('geometric-scene');
+  await scene.click({ position: { x: 140, y: 160 } });
+  await expect(scene).toHaveAttribute('data-particle-active-count', /[1-9]/);
+  await page.waitForTimeout(800);
+  await expect(scene).toHaveAttribute('data-particle-active-count', '0');
+});
+
 async function canvasChecksum(page: Page): Promise<number> {
   const image = await page.locator('canvas').screenshot({ animations: 'disabled' });
   let total = 0;
