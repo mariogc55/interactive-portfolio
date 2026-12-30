@@ -28,7 +28,7 @@ describe('EventBus React lifecycle integration', () => {
     act(() => bus.publish('ping', { value: 'first' }));
     expect(onPing).toHaveBeenCalledOnce();
 
-    view.unmount();
+    act(() => view.unmount());
     expect(bus.listenerCount('ping')).toBe(0);
     act(() => bus.publish('ping', { value: 'after-unmount' }));
     expect(onPing).toHaveBeenCalledOnce();
@@ -39,10 +39,11 @@ describe('EventBus React lifecycle integration', () => {
     const received = vi.fn();
     bus.subscribe('navigation.section-requested', received);
 
-    render(<Navigation eventBus={bus} />);
+    const view = render(<Navigation eventBus={bus} />);
     fireEvent.click(screen.getByRole('link', { name: 'Proyectos' }));
 
     expect(screen.getByRole('link', { name: 'Proyectos' })).toHaveAttribute('href', '#projects');
     expect(received).toHaveBeenCalledWith({ sectionId: 'projects', source: 'link' });
+    act(() => view.unmount());
   });
 });

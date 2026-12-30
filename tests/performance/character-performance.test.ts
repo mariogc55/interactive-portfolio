@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CharacterBehaviorMachine } from '../../src/core/characters/character-behavior';
 import { CharacterBuilder } from '../../src/core/characters/character-builder';
 import type { CharacterDefinition } from '../../src/core/characters/character-types';
 import { validateGeometry } from '../../src/core/geometry/validation';
@@ -58,43 +59,84 @@ describe('Character construction performance fixture', () => {
       callbacks: number;
       renderedFrames: number;
       updateMs: number;
+      behaviorUpdates: number;
     }> = [];
     const startedAt = performance.now();
     let loadIndex = -1;
     let characters: ReturnType<typeof builder.createInstance>[] = [];
+    let behaviors: CharacterBehaviorMachine[] = [];
     let callbacks = 0;
     let renderedFrames = 0;
     let updateMs = 0;
+    let behaviorUpdates = 0;
 
     while (performance.now() - startedAt < 60_000) {
       const elapsed = performance.now() - startedAt;
       const nextLoadIndex = Math.min(Math.floor(elapsed / 15_000), loads.length - 1);
       if (nextLoadIndex !== loadIndex) {
         if (characters.length > 0)
-          metrics.push({ characters: loads[loadIndex], callbacks, renderedFrames, updateMs });
+          metrics.push({
+            characters: loads[loadIndex],
+            callbacks,
+            renderedFrames,
+            updateMs,
+            behaviorUpdates,
+          });
         for (const character of characters) character.destroy();
+        for (const behavior of behaviors) behavior.destroy();
         loadIndex = nextLoadIndex;
         characters = Array.from({ length: loads[loadIndex] }, (_, index) =>
           builder.createInstance(definition, `performance-${loadIndex}-${index}`),
         );
+        behaviors = characters.map(
+          (character) =>
+            new CharacterBehaviorMachine(character, {
+              initialState: 'idle',
+              states: [
+                { id: 'idle', transitions: [{ event: 'activate', target: 'moving' }] },
+                {
+                  id: 'moving',
+                  actions: [
+                    {
+                      id: 'arm-swing',
+                      onUpdate: ({ character: current, elapsedMs }) =>
+                        current.setPartTransform('arm', {
+                          rotation: Math.sin(elapsedMs / 80) * 0.25,
+                        }),
+                    },
+                  ],
+                },
+              ],
+            }),
+        );
+        for (const behavior of behaviors) behavior.send('activate');
         callbacks = 0;
         renderedFrames = 0;
         updateMs = 0;
+        behaviorUpdates = 0;
       }
 
       const updateStartedAt = performance.now();
       for (const [index, character] of characters.entries()) {
-        character.setPartTransform('arm', { rotation: Math.sin(callbacks / 20 + index) * 0.25 });
+        behaviors[index].update(16);
         expect(validateGeometry(character.getRenderable()).valid).toBe(true);
       }
+      behaviorUpdates += characters.length;
       updateMs += performance.now() - updateStartedAt;
       callbacks += 1;
       renderedFrames += characters.length;
       await new Promise((resolve) => setTimeout(resolve, 16));
     }
     if (characters.length > 0)
-      metrics.push({ characters: loads[loadIndex], callbacks, renderedFrames, updateMs });
+      metrics.push({
+        characters: loads[loadIndex],
+        callbacks,
+        renderedFrames,
+        updateMs,
+        behaviorUpdates,
+      });
     for (const character of characters) character.destroy();
+    for (const behavior of behaviors) behavior.destroy();
 
     const wallTimeMs = performance.now() - startedAt;
     console.info('CHARACTER_PERFORMANCE', JSON.stringify({ wallTimeMs, metrics }));
@@ -103,7 +145,9 @@ describe('Character construction performance fixture', () => {
     expect(
       metrics.every(
         (metric) =>
-          metric.callbacks > 0 && metric.renderedFrames >= metric.callbacks * metric.characters,
+          metric.callbacks > 0 &&
+          metric.renderedFrames >= metric.callbacks * metric.characters &&
+          metric.behaviorUpdates >= metric.callbacks * metric.characters,
       ),
     ).toBe(true);
     expect(metrics.every((metric) => metric.updateMs >= 0)).toBe(true);
