@@ -132,3 +132,7 @@ La arquitectura de perfiles y adaptación dinámica está documentada en [`graph
 ## Transformación de figuras RF-010
 
 El núcleo de transformación geométrica está documentado en [`geometric-transformation.md`](./docs/development/geometric-transformation.md). Remuestrea contornos por perímetro, alinea orientación y punto inicial, interpola sus vértices con progreso normalizado y mantiene límites finitos. Es independiente de React, DOM, PixiJS y GSAP; el renderer solo recibe contornos cuando una escena lo solicita. No modifica el emblema aprobado ni añade una demostración permanente.
+
+## FÃ­sica bÃ¡sica RF-016
+
+El sistema fÃ­sico opt-in estÃ¡ documentado en [`basic-physics.md`](./docs/development/basic-physics.md). Usa un mundo 2D propio con paso fijo, cuerpos cÃ­rculo/caja, gravedad, fuerzas, impulsos, lÃ­mites y colisiones bÃ¡sicas. No se activa en el emblema de Inicio ni aÃ±ade controles o demostraciones permanentes.
