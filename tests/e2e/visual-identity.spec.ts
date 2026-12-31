@@ -47,7 +47,7 @@ test('applies the visual identity without horizontal overflow', async ({ page })
     expect(canvasMetrics.height).toBeGreaterThanOrEqual(canvasMetrics.clientHeight - 1);
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(245, 245, 245)');
-  await expect(page.getByText('Portafolio interactivo personal.')).toHaveCSS(
+  await expect(page.getByText(/Estudiante de Ingeniería de Sistemas/)).toHaveCSS(
     'color',
     'rgb(184, 184, 184)',
   );

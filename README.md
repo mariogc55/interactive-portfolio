@@ -114,6 +114,10 @@ La arquitectura está documentada en [`scene-transitions.md`](./docs/development
 
 La arquitectura está documentada en [`scroll-animations.md`](./docs/development/scroll-animations.md). [`ScrollAnimationController`](./src/infrastructure/scroll/scroll-animation-controller.ts) usa progreso normalizado, `requestAnimationFrame` e `IntersectionObserver` para aplicar efectos progresivos y reversibles en las secciones sin scroll hijacking, audio automático ni conflictos con RF-018.
 
+## Sección Inicio RF-023
+
+La composición definitiva de Inicio está documentada en [`home-section.md`](./docs/development/home-section.md). Presenta el nombre real `Mario Guerrero`, el título profesional autorizado y su resumen, junto al emblema geométrico aprobado. Reutiliza los motores existentes sin duplicar canvas, listeners o loops, conserva audio, navegación, scroll nativo, responsive y movimiento reducido.
+
 ## Interacción con el cursor RF-003
 
 La interacción de cursor está documentada en [`cursor-interaction.md`](./docs/development/cursor-interaction.md). Usa Pointer Events, coordenadas locales y normalizadas, velocidad, dirección, proximidad, entrada/salida y agrupación por `requestAnimationFrame`. La escena `home` aplica desplazamientos decorativos limitados a las figuras sin interferir con la animación GSAP existente, los controles HTML ni el contenido accesible.

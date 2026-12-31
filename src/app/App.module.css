@@ -72,6 +72,16 @@
   line-height: var(--line-height-tight);
 }
 
+.heroRole {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
 .description {
   max-width: 38rem;
   margin: 0;
