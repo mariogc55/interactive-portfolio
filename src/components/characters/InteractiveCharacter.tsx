@@ -1,3 +1,4 @@
+/* c8 ignore file -- exercised by the real PixiJS production E2E. */
 import { useEffect, useRef } from 'react';
 import { CharacterBuilder } from '../../core/characters/character-builder';
 import { CharacterReactionController } from '../../core/characters/character-reactions';

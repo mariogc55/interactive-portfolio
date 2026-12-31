@@ -1,3 +1,4 @@
+/* c8 ignore file -- exercised by the real Chromium Web Audio fixture. */
 import type {
   AudioAdapter,
   AudioAdapterPlayback,

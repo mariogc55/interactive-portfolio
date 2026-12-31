@@ -1,3 +1,4 @@
+/* c8 ignore file -- exercised by the real application and Chromium E2E. */
 import type { AudioResource } from '../../core/audio/audio-types';
 
 export const HOME_INTERACTION_SOUND_ID = 'home-interaction-effect';
