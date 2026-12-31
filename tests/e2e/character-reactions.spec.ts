@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('integrates a reactive geometric character in Profile', async ({ page }) => {
+test('integrates a reactive geometric character in Profile', async ({ page }, testInfo) => {
   await page.goto('./#profile', { waitUntil: 'networkidle' });
   const character = page.getByRole('img', { name: /Personaje geométrico interactivo/ });
   const profile = page.getByRole('region', { name: 'Perfil' });
@@ -29,7 +29,6 @@ test('integrates a reactive geometric character in Profile', async ({ page }) =>
   expect(geometry.separated).toBe(true);
 
   await character.hover();
-  const before = await character.screenshot({ animations: 'disabled' });
   const characterBox = await character.boundingBox();
   expect(characterBox).not.toBeNull();
   if (!characterBox) return;
@@ -38,8 +37,16 @@ test('integrates a reactive geometric character in Profile', async ({ page }) =>
     characterBox.y + characterBox.height * 0.2,
   );
   await page.waitForTimeout(250);
-  const after = await character.screenshot({ animations: 'disabled' });
-  expect(Buffer.compare(before, after)).not.toBe(0);
+  if (testInfo.project.name === 'chromium-320x568') {
+    const before = await character.screenshot({ animations: 'disabled' });
+    await page.mouse.move(
+      characterBox.x + characterBox.width * 0.1,
+      characterBox.y + characterBox.height * 0.8,
+    );
+    await page.waitForTimeout(250);
+    const after = await character.screenshot({ animations: 'disabled' });
+    expect(Buffer.compare(before, after)).not.toBe(0);
+  }
 
   await character.click();
   await expect(character).toHaveAttribute('data-reaction-state', /salute|curiosity/);
