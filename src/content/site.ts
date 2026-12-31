@@ -152,7 +152,39 @@ export const siteContent: SiteContent = {
   ],
   projects: [
     {
+      id: 'project-inventory-taker',
+      name: 'Inventory Taker',
+      summary:
+        'Aplicación móvil nativa para Android orientada a la gestión local de inventario, ventas y gastos en tiendas de barrio y minimercados.',
+      purpose:
+        'Centralizar registros de productos, operaciones de venta, egresos, ganancias y reportes para apoyar la organización diaria de una microempresa.',
+      technologies: [
+        'Kotlin',
+        'Android',
+        'Jetpack Compose',
+        'Room',
+        'CameraX',
+        'ML Kit Barcode Scanning',
+        'Ktor',
+        'Kotlin Serialization',
+      ],
+      category: 'Aplicaciones móviles',
+      status: 'En desarrollo',
+      links: [
+        {
+          id: 'project-inventory-taker-repository',
+          label: 'Repositorio de Inventory Taker',
+          href: 'https://github.com/mariogc55/inventory-taker',
+          kind: 'repository',
+        },
+      ],
+    },
+    {
       id: 'project-rag-modelo-espanol',
+      purpose:
+        'Analizar documentos PDF y responder de acuerdo con su contenido mediante un flujo RAG.',
+      technologies: ['ChromaDB', 'Llama 3.1', 'PDF', 'RAG'],
+      category: 'Inteligencia artificial',
       name: 'RAG modelo en español',
       summary:
         'Aplicación que utiliza ChromaDB, Llama 3.1 de 8B de parámetros y documentos PDF para analizarlos y responder de acuerdo con su contenido. El idioma puede cambiarse en el código.',
@@ -169,6 +201,19 @@ export const siteContent: SiteContent = {
     },
     {
       id: 'project-teamtrack',
+      purpose: 'Organizar proyectos y tareas de un equipo mediante una herramienta de seguimiento.',
+      technologies: [
+        'Vue 3',
+        'Vue Router',
+        'Pinia',
+        'Tailwind CSS',
+        'Node.js',
+        'Express',
+        'JWT',
+        'PDFKit',
+        'PostgreSQL',
+      ],
+      category: 'Gestión de proyectos',
       name: 'TeamTrack',
       summary:
         'Herramienta de seguimiento de proyectos para crear y asignar proyectos y tareas a un equipo. Usa Vue 3, Vue Router, Pinia, Tailwind CSS, Node.js, Express, JWT, PDFKit y PostgreSQL.',
@@ -185,6 +230,10 @@ export const siteContent: SiteContent = {
     },
     {
       id: 'project-network-architecture',
+      purpose:
+        'Representar la arquitectura de red de una empresa mediante conexiones cableadas e inalámbricas.',
+      technologies: ['Cisco Packet Tracer'],
+      category: 'Infraestructura',
       name: 'Arquitectura de red de una empresa',
       summary:
         'Arquitectura de red completa de una empresa, elaborada en Cisco Packet Tracer con conexiones cableadas e inalámbricas.',
@@ -201,6 +250,10 @@ export const siteContent: SiteContent = {
     },
     {
       id: 'project-rag-pdf-scanner-improved',
+      purpose:
+        'Presentar una versión mejorada de un modelo RAG en inglés para trabajar con documentos PDF.',
+      technologies: ['RAG', 'PDF'],
+      category: 'Inteligencia artificial',
       name: 'RAG PDF Scanner Improved',
       summary:
         'Versión mejorada de un modelo RAG en inglés, con mejoras descritas en la fuente para hacerlo más rápido y confiable.',
@@ -217,6 +270,10 @@ export const siteContent: SiteContent = {
     },
     {
       id: 'project-rick-and-morty-api',
+      purpose:
+        'Consultar información de Rick and Morty mediante una interfaz web conectada a una API.',
+      technologies: ['Vue', 'Axios', 'Rick and Morty API'],
+      category: 'Aplicaciones web',
       name: 'Rick and Morty API con Vue y Axios',
       summary: 'Aplicación que consume la API de Rick and Morty con Vue y Axios.',
       startDate: '2024',

@@ -25,8 +25,9 @@ describe('siteContent', () => {
   });
 
   it('contains the verified projects and stable identifiers', () => {
-    expect(siteContent.projects).toHaveLength(5);
+    expect(siteContent.projects).toHaveLength(6);
     expect(siteContent.projects.map((project) => project.name)).toEqual([
+      'Inventory Taker',
       'RAG modelo en español',
       'TeamTrack',
       'Arquitectura de red de una empresa',
@@ -36,8 +37,10 @@ describe('siteContent', () => {
     expect(new Set(siteContent.projects.map((project) => project.id)).size).toBe(
       siteContent.projects.length,
     );
-    expect(siteContent.projects.every((project) => project.startDate && project.endDate)).toBe(
-      true,
+    expect(siteContent.projects.every((project) => project.summary.trim())).toBe(true);
+    expect(siteContent.projects[0].status).toBe('En desarrollo');
+    expect(siteContent.projects[0].technologies).toEqual(
+      expect.arrayContaining(['Kotlin', 'Jetpack Compose', 'Room']),
     );
   });
 

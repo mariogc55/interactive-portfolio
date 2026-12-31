@@ -4,6 +4,7 @@ import type { GraphicStatus } from '../components/AppShell';
 import { GeometricScene } from '../components/graphics/GeometricScene';
 import { InteractiveCharacter } from '../components/characters/InteractiveCharacter';
 import { SkillsSection } from '../components/skills/SkillsSection';
+import { ProjectsSection } from '../components/projects/ProjectsSection';
 import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
 import { EventBus } from '../core/events/event-bus';
@@ -88,6 +89,11 @@ export function App({ content: providedContent }: AppProps = {}) {
   }, [audioManager, audioMuted]);
 
   const handleSkillCategoryInteraction = useCallback(() => {
+    if (!audioEnabledRef.current || audioMuted) return;
+    void audioManager.play(HOME_INTERACTION_SOUND_ID, { volume: 0.14 }).catch(() => undefined);
+  }, [audioManager, audioMuted]);
+
+  const handleProjectInteraction = useCallback(() => {
     if (!audioEnabledRef.current || audioMuted) return;
     void audioManager.play(HOME_INTERACTION_SOUND_ID, { volume: 0.14 }).catch(() => undefined);
   }, [audioManager, audioMuted]);
@@ -181,32 +187,7 @@ export function App({ content: providedContent }: AppProps = {}) {
         onCategoryInteraction={handleSkillCategoryInteraction}
         skills={content.skills}
       />
-      <section aria-labelledby="projects-label" className={styles.section} id="projects">
-        <p className={styles.sectionLabel} id="projects-label">
-          Proyectos
-        </p>
-        <h2 className={styles.sectionTitle} id="projects-title">
-          Trabajo seleccionado
-        </h2>
-        <div className={styles.projectList}>
-          {content.projects.map((project) => (
-            <article className={styles.project} key={project.id}>
-              <div>
-                <p className={styles.projectPeriod}>
-                  {project.startDate} — {project.endDate}
-                </p>
-                <h3>{project.name}</h3>
-                <p className={styles.description}>{project.summary}</p>
-              </div>
-              {project.links?.map((link) => (
-                <a href={link.href} key={link.id}>
-                  Ver repositorio
-                </a>
-              ))}
-            </article>
-          ))}
-        </div>
-      </section>
+      <ProjectsSection onInteraction={handleProjectInteraction} projects={content.projects} />
     </AppShell>
   );
 }

@@ -55,7 +55,7 @@ Se migraron los siguientes datos verificables:
 
 - Perfil: Mario Guerrero, rol mostrado `Frontend Developer`, Ingeniería de Sistemas en la Universidad Santiago de Cali, desarrollo de software, inteligencia artificial y RAG.
 - Habilidades: lenguajes y tecnologías mencionados en el perfil o en las descripciones de proyectos, clasificadas por categoría. Las estadísticas de uso de lenguajes no se interpretaron como porcentajes de dominio.
-- Proyectos: RAG modelo en español, TeamTrack, Arquitectura de red de una empresa, RAG PDF Scanner Improved y Rick and Morty API con Vue y Axios, incluyendo sus periodos y repositorios públicos.
+- Proyectos: Inventory Taker, RAG modelo en español, TeamTrack, Arquitectura de red de una empresa, RAG PDF Scanner Improved y Rick and Morty API con Vue y Axios, incluyendo únicamente periodos, tecnologías, propósitos y repositorios públicos verificables. La implementación se describe en [`projects-section.md`](./projects-section.md).
 - Enlaces profesionales: GitHub y LinkedIn.
 
 El correo visible en la fuente no se incorporó hasta confirmar su vigencia. Tampoco se migraron fechas académicas, empleadores, certificaciones, experiencia profesional, recursos multimedia o estados actuales que no estuvieran confirmados.

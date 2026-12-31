@@ -1,0 +1,362 @@
+.section {
+  display: grid;
+  gap: var(--space-6);
+  width: min(100%, 68rem);
+  min-height: clamp(28rem, 55vh, 44rem);
+  padding: var(--section-space) 0;
+  scroll-margin-top: 8rem;
+  opacity: var(--scroll-opacity, 1);
+  transform: translate3d(
+    0,
+    calc(var(--scene-transition-y, 0px) + var(--scroll-translate-y, 0px)),
+    0
+  );
+}
+
+.headingBlock {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sectionLabel,
+.projectPeriod {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.sectionTitle {
+  max-width: 18ch;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.04em;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.introduction {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filterButton,
+.detailsButton {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-ease);
+}
+
+.filterButton {
+  min-height: var(--touch-target-min);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.84rem;
+}
+
+.filterButton:hover,
+.filterButton[aria-pressed='true'],
+.detailsButton:hover {
+  border-color: var(--color-accent);
+  background: rgb(154 63 0 / 18%);
+  color: var(--color-accent);
+}
+
+.filterButton:focus-visible,
+.detailsButton:focus-visible {
+  outline: var(--border-width) solid var(--color-accent);
+  outline-offset: 0.2rem;
+}
+
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.projectCard {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0.6rem;
+  background: rgb(154 63 0 / 8%);
+  transition:
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-ease);
+}
+
+.projectCard:hover,
+.projectCard:focus-within {
+  border-color: var(--color-accent);
+  background: rgb(154 63 0 / 13%);
+  transform: translateY(-2px);
+}
+
+.projectCardFeatured {
+  grid-column: span 2;
+}
+
+.projectVisual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  border-right: var(--border-width) solid var(--color-border);
+  background: rgb(154 63 0 / 10%);
+}
+
+.projectVisual::before,
+.projectVisual::after,
+.projectVisual span,
+.projectVisual span::before,
+.projectVisual span::after {
+  position: absolute;
+  display: block;
+  content: '';
+}
+
+.projectVisual[data-visual='inventory']::before,
+.projectVisual[data-visual='inventory']::after {
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 2px solid var(--color-accent);
+}
+
+.projectVisual[data-visual='inventory']::before {
+  transform: translate(-0.45rem, -0.45rem);
+}
+
+.projectVisual[data-visual='inventory']::after {
+  border-color: rgb(154 63 0 / 95%);
+  transform: translate(0.45rem, 0.45rem);
+}
+
+.projectVisual[data-visual='rag']::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow:
+    1.35rem -0.85rem 0 rgb(154 63 0 / 95%),
+    1.35rem 0.85rem 0 var(--color-accent),
+    -1.35rem 0 0 rgb(154 63 0 / 95%);
+}
+
+.projectVisual[data-visual='rag']::after {
+  width: 2.7rem;
+  height: 2.2rem;
+  border-block: 1px solid var(--color-accent);
+  transform: rotate(-28deg);
+}
+
+.projectVisual[data-visual='team']::before,
+.projectVisual[data-visual='team']::after {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--color-accent);
+}
+
+.projectVisual[data-visual='team']::before {
+  transform: translate(-0.45rem, -0.45rem);
+}
+
+.projectVisual[data-visual='team']::after {
+  border-color: rgb(154 63 0 / 95%);
+  transform: translate(0.45rem, 0.45rem);
+}
+
+.projectVisual[data-visual='network']::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow:
+    -1.3rem 0.8rem 0 rgb(154 63 0 / 95%),
+    1.3rem 0.8rem 0 var(--color-accent),
+    0 -1.2rem 0 rgb(154 63 0 / 95%);
+}
+
+.projectVisual[data-visual='network']::after {
+  width: 2.6rem;
+  height: 2.4rem;
+  border: 1px solid var(--color-accent);
+  clip-path: polygon(50% 0, 100% 80%, 0 80%);
+}
+
+.projectVisual[data-visual='scanner']::before {
+  width: 2.25rem;
+  height: 1.55rem;
+  border: 2px solid var(--color-accent);
+}
+
+.projectVisual[data-visual='scanner']::after {
+  width: 1.25rem;
+  height: 0.2rem;
+  background: rgb(154 63 0 / 95%);
+  box-shadow: 0 0.5rem 0 var(--color-accent);
+}
+
+.projectVisual[data-visual='api']::before {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+}
+
+.projectVisual[data-visual='api']::after {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow:
+    0 -0.95rem 0 rgb(154 63 0 / 95%),
+    0 0.95rem 0 rgb(154 63 0 / 95%);
+}
+
+.projectBody {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+.projectMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-accent);
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.projectMeta span:last-child {
+  color: var(--color-text-secondary);
+}
+
+.projectBody h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.technologyList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.technologyList span {
+  padding: 0.28rem 0.45rem;
+  border: 1px solid rgb(255 121 0 / 30%);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+}
+
+.detailsButton {
+  justify-self: start;
+  min-height: 2.2rem;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-accent);
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.detailsPanel {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgb(255 121 0 / 25%);
+  animation: detail-enter var(--motion-duration) var(--motion-ease);
+}
+
+.detailsPanel p {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.detailsPanel strong {
+  color: var(--color-text-primary);
+  font-size: 0.82rem;
+}
+
+.detailsPanel a {
+  width: fit-content;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+@keyframes detail-enter {
+  from {
+    opacity: 0.7;
+    transform: translateY(0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 48rem) {
+  .section {
+    min-height: auto;
+    scroll-margin-top: 10rem;
+  }
+
+  .projectGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .projectCardFeatured {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterButton,
+  .detailsButton,
+  .projectCard,
+  .detailsPanel {
+    animation: none;
+    transition: none;
+  }
+}

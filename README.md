@@ -178,6 +178,10 @@ La arquitectura está documentada en [`character-autonomy.md`](./docs/developmen
 
 La sección de Perfil presenta el título, resumen e intereses autorizados desde [`site.ts`](./src/content/site.ts), con una composición responsive separada de Inicio. El personaje geométrico modular reutiliza el constructor, seguimiento, reacciones y autonomía existentes en un único renderer; su diseño, estados y validación están documentados en [`profile-section.md`](./docs/development/profile-section.md).
 
+## Sección Proyectos RF-026
+
+La sección de Proyectos presenta seis registros verificados desde [`site.ts`](./src/content/site.ts), con composición geométrica responsive, categorías filtrables, detalles expandibles, tecnologías y enlaces externos. Su contrato de contenido, interacción, accesibilidad, movimiento reducido y validación están documentados en [`projects-section.md`](./docs/development/projects-section.md).
+
 ## Sección Habilidades RF-025
 
 La sección de Habilidades agrupa todos los registros autorizados de [`site.ts`](./src/content/site.ts) por sus categorías existentes y los presenta en una cuadrícula responsive con marcas geométricas CSS, foco accesible y selección por teclado/touch. La arquitectura y la validación están documentadas en [`skills-section.md`](./docs/development/skills-section.md), sin añadir canvases, renderers ni dependencias.
