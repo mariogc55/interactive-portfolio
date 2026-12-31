@@ -49,8 +49,9 @@ describe('App', () => {
     expect(screen.getByRole('region', { name: 'Habilidades' })).toBeInTheDocument();
     expect(screen.getByTestId('skills-section')).toBeInTheDocument();
     expect(screen.getAllByTestId('skill-category-card')).toHaveLength(5);
-    expect(screen.getByTestId('active-skill-category')).toHaveTextContent('Fundamentos');
-    expect(screen.getByText('Python')).toBeVisible();
+    expect(screen.getAllByRole('button', { name: /Filtrar por/ })).toHaveLength(5);
+    expect(screen.getByText('Python', { exact: true })).toBeVisible();
+    expect(screen.queryByText(/Lenguaje de programación utilizado/)).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument();
   });
 
@@ -66,6 +67,25 @@ describe('App', () => {
 
     expect(screen.getByText('Skill sin categoría')).toBeVisible();
     expect(screen.queryByText('undefined')).not.toBeInTheDocument();
+  });
+
+  it('filters skills by category and restores the complete list', () => {
+    render(<App />);
+    const category = screen.getByRole('button', { name: 'Filtrar por Frameworks y herramientas' });
+
+    expect(screen.getByText('Python', { exact: true })).toBeVisible();
+    fireEvent.click(category);
+    expect(category).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Vue', { exact: true })).toBeVisible();
+    expect(
+      screen.getByText(
+        'Framework progresivo para construir interfaces web reactivas y componentes reutilizables.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText('Python', { exact: true })).not.toBeInTheDocument();
+
+    fireEvent.click(category);
+    expect(screen.getByText('Python', { exact: true })).toBeVisible();
   });
 
   it('activates and silences audio only through the header control', async () => {

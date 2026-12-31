@@ -4,6 +4,7 @@ import styles from './SkillsSection.module.css';
 
 type SkillsSectionProps = {
   readonly skills: readonly SkillContent[];
+  readonly onCategoryInteraction?: () => void;
 };
 
 type SkillCategory = {
@@ -14,10 +15,15 @@ type SkillCategory = {
 
 const SHAPES = ['diamond', 'ring', 'grid', 'hexagon', 'signal'] as const;
 
-export function SkillsSection({ skills }: SkillsSectionProps) {
+export function SkillsSection({ skills, onCategoryInteraction }: SkillsSectionProps) {
   const categories = groupSkills(skills);
-  const [activeCategoryId, setActiveCategoryId] = useState(categories[0]?.id ?? '');
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const activeCategory = categories.find((category) => category.id === activeCategoryId);
+
+  const selectCategory = (categoryId: string) => {
+    setActiveCategoryId((currentId) => (currentId === categoryId ? null : categoryId));
+    onCategoryInteraction?.();
+  };
 
   return (
     <section
@@ -34,61 +40,67 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
           Tecnologías y áreas de interés
         </h2>
         <p className={styles.introduction}>
-          Explora las categorías registradas y sus tecnologías asociadas.
+          Consulta los nombres registrados o selecciona una categoría para ver su contexto técnico.
         </p>
       </div>
 
-      <ul aria-label="Categorías de habilidades" className={styles.categoryGrid}>
+      <div aria-label="Categorías de habilidades" className={styles.categoryGrid} role="group">
         {categories.map((category, index) => {
           const isActive = category.id === activeCategoryId;
           return (
-            <li
-              className={`${styles.categoryCard} ${isActive ? styles.categoryCardActive : ''}`}
+            <button
+              aria-controls="skills-details"
+              aria-label={`Filtrar por ${category.name}`}
+              aria-pressed={isActive}
+              className={`${styles.categoryButton} ${isActive ? styles.categoryButtonActive : ''}`}
               data-category={category.name}
               data-testid="skill-category-card"
               key={category.id}
+              onClick={() => selectCategory(category.id)}
+              type="button"
             >
-              <button
-                aria-controls={`${category.id}-skills`}
-                aria-pressed={isActive}
-                className={styles.categoryButton}
-                onClick={() => setActiveCategoryId(category.id)}
-                type="button"
-              >
-                <span
-                  aria-hidden="true"
-                  className={styles.categoryMark}
-                  data-shape={SHAPES[index % SHAPES.length]}
-                />
-                <span className={styles.categoryHeading}>
-                  <span className={styles.categoryName}>{category.name}</span>
-                  <span className={styles.categoryCount}>
-                    {category.skills.length}{' '}
-                    {category.skills.length === 1 ? 'registro' : 'registros'}
-                  </span>
-                </span>
-                <span aria-hidden="true" className={styles.categoryArrow}>
-                  ↗
-                </span>
-              </button>
-              <ul className={styles.skillList} id={`${category.id}-skills`}>
-                {category.skills.map((skill) => (
-                  <li key={skill.id}>
-                    <span aria-hidden="true" className={styles.skillMarker} />
-                    <span>{skill.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </li>
+              <span
+                aria-hidden="true"
+                className={styles.categoryMark}
+                data-shape={SHAPES[index % SHAPES.length]}
+              />
+              <span className={styles.categoryName}>{category.name}</span>
+            </button>
           );
         })}
-      </ul>
+      </div>
 
-      {activeCategory ? (
-        <p aria-live="polite" className={styles.activeSummary} data-testid="active-skill-category">
-          Categoría seleccionada: <strong>{activeCategory.name}</strong>
-        </p>
-      ) : null}
+      <div className={styles.contentFrame} id="skills-details">
+        {activeCategory ? (
+          <article className={styles.detailPanel} data-testid="active-skill-category">
+            <div className={styles.detailHeading}>
+              <p className={styles.detailLabel}>Categoría seleccionada</p>
+              <h3>{activeCategory.name}</h3>
+            </div>
+            <ul className={styles.detailList}>
+              {activeCategory.skills.map((skill) => (
+                <li key={skill.id}>
+                  <strong>{skill.name}</strong>
+                  <span>{skill.description ?? 'Descripción no disponible.'}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ) : (
+          <div className={styles.overviewGrid} data-testid="skills-overview">
+            {categories.map((category) => (
+              <article className={styles.overviewGroup} key={category.id}>
+                <h3>{category.name}</h3>
+                <ul>
+                  {category.skills.map((skill) => (
+                    <li key={skill.id}>{skill.name}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

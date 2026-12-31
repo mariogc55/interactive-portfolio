@@ -87,6 +87,11 @@ export function App({ content: providedContent }: AppProps = {}) {
     }
   }, [audioManager, audioMuted]);
 
+  const handleSkillCategoryInteraction = useCallback(() => {
+    if (!audioEnabledRef.current || audioMuted) return;
+    void audioManager.play(HOME_INTERACTION_SOUND_ID, { volume: 0.14 }).catch(() => undefined);
+  }, [audioManager, audioMuted]);
+
   useEffect(() => {
     if (audioDestroyTimer.current !== undefined) {
       globalThis.clearTimeout(audioDestroyTimer.current);
@@ -172,7 +177,10 @@ export function App({ content: providedContent }: AppProps = {}) {
           <InteractiveCharacter eventBus={eventBus} />
         </div>
       </section>
-      <SkillsSection skills={content.skills} />
+      <SkillsSection
+        onCategoryInteraction={handleSkillCategoryInteraction}
+        skills={content.skills}
+      />
       <section aria-labelledby="projects-label" className={styles.section} id="projects">
         <p className={styles.sectionLabel} id="projects-label">
           Proyectos

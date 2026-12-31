@@ -21,34 +21,134 @@ export const siteContent: SiteContent = {
       id: 'skill-software-development',
       name: 'Desarrollo de software',
       category: 'Fundamentos',
+      description:
+        'Práctica de diseñar, construir y mantener soluciones de software mediante código y procesos estructurados.',
     },
     {
       id: 'skill-artificial-intelligence',
       name: 'Inteligencia artificial',
       category: 'Inteligencia artificial',
+      description:
+        'Área de la computación que desarrolla sistemas capaces de resolver tareas asociadas con datos, patrones y toma de decisiones.',
     },
     {
       id: 'skill-rag',
       name: 'Retrieval-Augmented Generation (RAG)',
       category: 'Inteligencia artificial',
+      description:
+        'Enfoque que combina recuperación de información con generación de texto para responder usando fuentes de contexto.',
     },
-    { id: 'skill-python', name: 'Python', category: 'Lenguajes y marcado' },
-    { id: 'skill-java', name: 'Java', category: 'Lenguajes y marcado' },
-    { id: 'skill-csharp', name: 'C#', category: 'Lenguajes y marcado' },
-    { id: 'skill-c', name: 'C', category: 'Lenguajes y marcado' },
-    { id: 'skill-html', name: 'HTML', category: 'Lenguajes y marcado' },
-    { id: 'skill-css', name: 'CSS', category: 'Lenguajes y marcado' },
-    { id: 'skill-javascript', name: 'JavaScript', category: 'Lenguajes y marcado' },
-    { id: 'skill-vue', name: 'Vue', category: 'Frameworks y herramientas' },
-    { id: 'skill-axios', name: 'Axios', category: 'Frameworks y herramientas' },
-    { id: 'skill-node', name: 'Node.js', category: 'Frameworks y herramientas' },
-    { id: 'skill-express', name: 'Express', category: 'Frameworks y herramientas' },
-    { id: 'skill-pinia', name: 'Pinia', category: 'Frameworks y herramientas' },
-    { id: 'skill-tailwind', name: 'Tailwind CSS', category: 'Frameworks y herramientas' },
-    { id: 'skill-postgresql', name: 'PostgreSQL', category: 'Datos y persistencia' },
-    { id: 'skill-sql', name: 'SQL', category: 'Datos y persistencia' },
-    { id: 'skill-chromadb', name: 'ChromaDB', category: 'Inteligencia artificial' },
-    { id: 'skill-pdfkit', name: 'PDFKit', category: 'Frameworks y herramientas' },
+    {
+      id: 'skill-python',
+      name: 'Python',
+      category: 'Lenguajes y marcado',
+      description:
+        'Lenguaje de programación de propósito general usado para expresar lógica, automatización y procesamiento de datos.',
+    },
+    {
+      id: 'skill-java',
+      name: 'Java',
+      category: 'Lenguajes y marcado',
+      description:
+        'Lenguaje de programación orientado a objetos y ejecutado sobre la máquina virtual de Java.',
+    },
+    {
+      id: 'skill-csharp',
+      name: 'C#',
+      category: 'Lenguajes y marcado',
+      description:
+        'Lenguaje de programación del ecosistema .NET para construir aplicaciones y servicios.',
+    },
+    {
+      id: 'skill-c',
+      name: 'C',
+      category: 'Lenguajes y marcado',
+      description:
+        'Lenguaje compilado de propósito general con control explícito sobre estructuras y memoria.',
+    },
+    {
+      id: 'skill-html',
+      name: 'HTML',
+      category: 'Lenguajes y marcado',
+      description: 'Lenguaje de marcado que define la estructura semántica de los documentos web.',
+    },
+    {
+      id: 'skill-css',
+      name: 'CSS',
+      category: 'Lenguajes y marcado',
+      description:
+        'Lenguaje de estilos para definir presentación, distribución y adaptación de interfaces web.',
+    },
+    {
+      id: 'skill-javascript',
+      name: 'JavaScript',
+      category: 'Lenguajes y marcado',
+      description:
+        'Lenguaje de programación utilizado para añadir lógica e interactividad a aplicaciones web.',
+    },
+    {
+      id: 'skill-vue',
+      name: 'Vue',
+      category: 'Frameworks y herramientas',
+      description:
+        'Framework progresivo para construir interfaces web reactivas y componentes reutilizables.',
+    },
+    {
+      id: 'skill-axios',
+      name: 'Axios',
+      category: 'Frameworks y herramientas',
+      description: 'Cliente HTTP para la comunicación con APIs y servicios externos.',
+    },
+    {
+      id: 'skill-node',
+      name: 'Node.js',
+      category: 'Frameworks y herramientas',
+      description: 'Entorno de ejecución de JavaScript fuera del navegador.',
+    },
+    {
+      id: 'skill-express',
+      name: 'Express',
+      category: 'Frameworks y herramientas',
+      description: 'Framework web minimalista para crear rutas y servicios HTTP sobre Node.js.',
+    },
+    {
+      id: 'skill-pinia',
+      name: 'Pinia',
+      category: 'Frameworks y herramientas',
+      description: 'Biblioteca de gestión de estado para aplicaciones construidas con Vue.',
+    },
+    {
+      id: 'skill-tailwind',
+      name: 'Tailwind CSS',
+      category: 'Frameworks y herramientas',
+      description: 'Framework de utilidades CSS para componer estilos directamente en el marcado.',
+    },
+    {
+      id: 'skill-postgresql',
+      name: 'PostgreSQL',
+      category: 'Datos y persistencia',
+      description: 'Sistema gestor de bases de datos relacional y de código abierto.',
+    },
+    {
+      id: 'skill-sql',
+      name: 'SQL',
+      category: 'Datos y persistencia',
+      description:
+        'Lenguaje para consultar, relacionar y modificar datos en bases de datos relacionales.',
+    },
+    {
+      id: 'skill-chromadb',
+      name: 'ChromaDB',
+      category: 'Inteligencia artificial',
+      description:
+        'Base de datos orientada a trabajar con colecciones de embeddings y recuperación semántica.',
+    },
+    {
+      id: 'skill-pdfkit',
+      name: 'PDFKit',
+      category: 'Frameworks y herramientas',
+      description: 'Biblioteca para generar documentos PDF mediante código.',
+    },
   ],
   projects: [
     {

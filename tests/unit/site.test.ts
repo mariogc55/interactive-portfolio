@@ -52,6 +52,7 @@ describe('siteContent', () => {
     expect(new Set(siteContent.skills.map((skill) => skill.id)).size).toBe(
       siteContent.skills.length,
     );
+    expect(siteContent.skills.every((skill) => skill.description?.trim())).toBe(true);
   });
 
   it('keeps professional links safe and the email pending', () => {
