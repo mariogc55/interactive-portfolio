@@ -8,6 +8,8 @@ test('integrates a reactive geometric character in Profile', async ({ page }, te
   await character.scrollIntoViewIfNeeded();
   await expect(character).toBeVisible();
   await expect(character.locator('canvas')).toHaveCount(1);
+  await expect(character).toHaveAttribute('data-autonomy-state', 'rest');
+  await expect(character).toHaveAttribute('data-autonomy-state', 'explore', { timeout: 3_500 });
 
   const geometry = await profile.evaluate((profileElement) => {
     const characterElement = profileElement.querySelector('[role="img"]');
@@ -50,6 +52,7 @@ test('integrates a reactive geometric character in Profile', async ({ page }, te
 
   await character.click();
   await expect(character).toHaveAttribute('data-reaction-state', /salute|curiosity/);
+  await expect(character).toHaveAttribute('data-autonomy-state', 'rest');
 
   await character.focus();
   await page.keyboard.press('Enter');

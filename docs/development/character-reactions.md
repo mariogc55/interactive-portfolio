@@ -27,8 +27,8 @@ base. Las interacciones intencionales publican el evento existente `cursor.click
 efecto RF-004 continúa controlado por el único interruptor global de audio.
 
 El audio RF-004 permanece controlado por el botón global y no se reproduce automáticamente por el
-personaje. Inicio y su emblema no fueron modificados. RF-015 no se implementa: el personaje solo
-reacciona a actividad explícita del visitante.
+personaje. Inicio y su emblema no fueron modificados. La autonomía RF-015 se integra en un
+controlador separado y se interrumpe antes de ejecutar una reacción explícita del visitante.
 
 ## Accesibilidad y ciclo de vida
 

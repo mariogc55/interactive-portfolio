@@ -37,7 +37,7 @@ La composición es estática: se renderiza al inicializar y no crea un ticker ni
 
 ## Integración React y fallback
 
-`GeometricScene` inicializa el renderer en un efecto, controla inicialización pendiente, StrictMode, errores y desmontaje. `AppShell` conserva la decoración CSS estática hasta que PixiJS confirma su inicialización; si WebGL no está disponible o falla la inicialización, el contenido HTML y la decoración alternativa permanecen disponibles.
+`GeometricScene` inicializa el renderer en un efecto, controla inicialización pendiente, StrictMode, errores y desmontaje. `AppShell` mantiene un estado explícito de renderer (`initializing`, `ready`, `suspended`, `failed`); la decoración alternativa solo se muestra en Inicio cuando el estado es `failed`. La inicialización, la suspensión y el desmontaje intencional no activan el fallback, y al navegar a Perfil, Habilidades o Proyectos permanece oculto.
 
 El canvas tiene `aria-hidden`, `pointer-events: none` y no bloquea navegación, foco, scroll ni contenido profesional. No se depende del canvas para comunicar información esencial.
 

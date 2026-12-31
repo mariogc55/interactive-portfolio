@@ -22,6 +22,7 @@ test('supports direct section links, reloads, and keyboard access', async ({ pag
   await page.goto('./#projects', { waitUntil: 'networkidle' });
 
   await expect(page.getByRole('region', { name: 'Proyectos' })).toBeVisible();
+  await expect(page.getByTestId('geometric-fallback')).toHaveCSS('opacity', '0');
   await expect(page.getByRole('link', { name: 'Proyectos' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -64,4 +65,32 @@ test('synchronizes active section and scene with manual scroll without adding hi
   await expect(page.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
   await expect(page).toHaveURL(/#home$/);
   await expect(page.getByTestId('geometric-scene').locator('canvas')).toHaveCount(1);
+});
+
+test('does not flash the geometric fallback during a smooth transition away from Home', async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium-390x844',
+    'Transient fallback sampling runs on one reference viewport.',
+  );
+  await page.goto('./#home', { waitUntil: 'networkidle' });
+  await expect(page.getByTestId('geometric-scene').locator('canvas')).toHaveCount(1);
+
+  const opacities = await page.evaluate(async () => {
+    const profile = document.getElementById('profile');
+    const fallback = document.querySelector<HTMLElement>('[data-testid="geometric-fallback"]');
+    if (!profile || !fallback) return [];
+    window.scrollTo({ top: profile.offsetTop, behavior: 'smooth' });
+    const samples: string[] = [];
+    for (let index = 0; index < 120; index += 1) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      samples.push(getComputedStyle(fallback).opacity);
+    }
+    return samples;
+  });
+
+  expect(opacities.length).toBe(120);
+  expect(opacities.every((opacity) => opacity === '0')).toBe(true);
+  await expect(page).toHaveURL(/#profile$/);
 });

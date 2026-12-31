@@ -54,10 +54,6 @@
   opacity: 0.32;
 }
 
-.markerHidden {
-  opacity: 0;
-}
-
 @media (max-width: 48rem) {
   .content {
     width: min(100% - (2 * var(--layout-gutter)), var(--content-max-width));
@@ -69,4 +65,8 @@
     right: -18%;
     opacity: 0.7;
   }
+}
+
+.markerHidden {
+  opacity: 0;
 }

@@ -156,4 +156,8 @@ La arquitectura de audio está documentada en [`audio-system.md`](./docs/develop
 
 ## Reacciones de personajes RF-014
 
-La arquitectura está documentada en [`character-reactions.md`](./docs/development/character-reactions.md). Perfil integra un personaje geométrico original que reutiliza construcción, comportamiento, seguimiento y reacciones ante pointer/touch/teclado, sin modificar el emblema de Inicio ni implementar autonomía RF-015.
+La arquitectura está documentada en [`character-reactions.md`](./docs/development/character-reactions.md). Perfil integra un personaje geométrico original que reutiliza construcción, comportamiento, seguimiento y reacciones ante pointer/touch/teclado, sin modificar el emblema de Inicio.
+
+## Comportamiento autónomo RF-015
+
+La arquitectura está documentada en [`character-autonomy.md`](./docs/development/character-autonomy.md). El personaje de Perfil ejecuta un ciclo autónomo configurable de reposo, exploración delimitada, gestos y transformaciones ocasionales mediante [`CharacterAutonomyController`](./src/core/characters/character-autonomy.ts). La interacción del visitante interrumpe la autonomía, restaura la composición y permite una recuperación pausada. No se reproduce audio autónomo, no se añaden controles ni personajes adicionales y se respetan visibilidad, foco, movimiento reducido y cleanup.
