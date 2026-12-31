@@ -50,7 +50,8 @@ describe('App', () => {
     expect(screen.getByTestId('skills-section')).toBeInTheDocument();
     expect(screen.getAllByTestId('skill-category-card')).toHaveLength(5);
     expect(screen.getAllByRole('button', { name: /Filtrar por/ })).toHaveLength(5);
-    expect(screen.getByText('Python')).toBeVisible();
+    expect(screen.getByText('Python', { exact: true })).toBeVisible();
+    expect(screen.queryByText(/Lenguaje de programación utilizado/)).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument();
   });
 
@@ -72,14 +73,19 @@ describe('App', () => {
     render(<App />);
     const category = screen.getByRole('button', { name: 'Filtrar por Frameworks y herramientas' });
 
-    expect(screen.getByText('Python')).toBeVisible();
+    expect(screen.getByText('Python', { exact: true })).toBeVisible();
     fireEvent.click(category);
     expect(category).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Vue')).toBeVisible();
-    expect(screen.getByText('Python')).not.toBeVisible();
+    expect(screen.getByText('Vue', { exact: true })).toBeVisible();
+    expect(
+      screen.getByText(
+        'Framework progresivo para construir interfaces web reactivas y componentes reutilizables.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText('Python', { exact: true })).not.toBeInTheDocument();
 
     fireEvent.click(category);
-    expect(screen.getByText('Python')).toBeVisible();
+    expect(screen.getByText('Python', { exact: true })).toBeVisible();
   });
 
   it('activates and silences audio only through the header control', async () => {

@@ -19,7 +19,12 @@ test('organizes every registered skill and supports keyboard category filtering'
   await page.keyboard.press('Enter');
   await expect(frameworks).toHaveAttribute('aria-pressed', 'true');
   await expect(skills.getByText('Vue', { exact: true })).toBeVisible();
-  await expect(skills.getByText('Python', { exact: true })).toBeHidden();
+  await expect(
+    skills.getByText(
+      'Framework progresivo para construir interfaces web reactivas y componentes reutilizables.',
+    ),
+  ).toBeVisible();
+  await expect(skills.getByText('Python', { exact: true })).toHaveCount(0);
   await page.keyboard.press('Space');
   await expect(skills.getByText('Python', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Perfil' })).toBeVisible();
