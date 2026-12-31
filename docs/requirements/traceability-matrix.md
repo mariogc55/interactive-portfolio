@@ -145,6 +145,12 @@ integración en `src/components/graphics/GeometricScene.tsx`; pruebas en
 
 ### Evidencia RF-019
 
+### Actualización RF-023
+
+La sección Inicio usa el nombre, rol y resumen autorizados del propietario, conserva la
+composición geométrica aprobada e integra la escena existente. Validación: 118 pruebas
+Vitest y Quality checks del PR #30 en SUCCESS.
+
 ### Evidencia RF-023
 
 Estado: En revisión. Inicio usa el contenido autorizado y la escena existente en `src/app/App.tsx`,
