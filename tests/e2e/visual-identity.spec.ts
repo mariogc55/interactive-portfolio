@@ -19,12 +19,14 @@ test('applies the visual identity without horizontal overflow', async ({ page })
   expect(visualState.backgroundColor).toBe('rgb(0, 0, 0)');
   expect(visualState.accentColor).toBe('#ff7900');
   expect(visualState.hasHorizontalOverflow).toBe(false);
-  const canvasCount = await page.locator('canvas').count();
+  const scene = page.getByTestId('geometric-scene');
+  const canvas = scene.locator('canvas');
+  const canvasCount = await canvas.count();
   expect(canvasCount).toBeLessThanOrEqual(1);
   if (canvasCount === 1) {
-    const canvasBox = await page.locator('canvas').boundingBox();
-    const sceneBox = await page.getByTestId('geometric-scene').boundingBox();
-    const canvasMetrics = await page.locator('canvas').evaluate((canvas) => ({
+    const canvasBox = await canvas.boundingBox();
+    const sceneBox = await scene.boundingBox();
+    const canvasMetrics = await canvas.evaluate((canvas) => ({
       width: canvas.width,
       height: canvas.height,
       clientWidth: canvas.clientWidth,
@@ -56,11 +58,11 @@ test('resizes the graphical surface with its container', async ({ page }) => {
 
   await page.setViewportSize({ width: 600, height: 700 });
   await expect(page.getByTestId('geometric-scene')).toBeVisible();
-  const compactCanvas = await page.locator('canvas').boundingBox();
+  const compactCanvas = await page.getByTestId('geometric-scene').locator('canvas').boundingBox();
   const compactScene = await page.getByTestId('geometric-scene').boundingBox();
 
   await page.setViewportSize({ width: 1000, height: 700 });
-  const wideCanvas = await page.locator('canvas').boundingBox();
+  const wideCanvas = await page.getByTestId('geometric-scene').locator('canvas').boundingBox();
   const wideScene = await page.getByTestId('geometric-scene').boundingBox();
 
   expect(compactCanvas?.width).toBeCloseTo(compactScene?.width ?? 0, 0);
@@ -97,7 +99,7 @@ test('applies a valid adaptive graphics profile to the real renderer', async ({ 
 
   const scene = page.getByTestId('geometric-scene');
   await expect(scene).toHaveAttribute('data-quality-profile', /^(high|medium|reduced)$/);
-  const metrics = await page.locator('canvas').evaluate((canvas) => ({
+  const metrics = await scene.locator('canvas').evaluate((canvas) => ({
     width: canvas.width,
     height: canvas.height,
     clientWidth: canvas.clientWidth,
@@ -119,7 +121,10 @@ test('emits and expires a bounded particle burst on intentional click', async ({
 });
 
 async function canvasChecksum(page: Page): Promise<number> {
-  const image = await page.locator('canvas').screenshot({ animations: 'disabled' });
+  const image = await page
+    .getByTestId('geometric-scene')
+    .locator('canvas')
+    .screenshot({ animations: 'disabled' });
   let total = 0;
   for (let index = 0; index < image.length; index += 1) {
     total = (total + image[index] * (index + 1)) % 1_000_000_007;
