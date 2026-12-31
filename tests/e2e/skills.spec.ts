@@ -18,9 +18,9 @@ test('organizes every registered skill and supports keyboard category filtering'
   await frameworks.focus();
   await page.keyboard.press('Enter');
   await expect(frameworks).toHaveAttribute('aria-pressed', 'true');
-  await expect(skills.getByText('Vue')).toBeVisible();
-  await expect(skills.getByText('Python')).toBeHidden();
+  await expect(skills.getByText('Vue', { exact: true })).toBeVisible();
+  await expect(skills.getByText('Python', { exact: true })).toBeHidden();
   await page.keyboard.press('Space');
-  await expect(skills.getByText('Python')).toBeVisible();
+  await expect(skills.getByText('Python', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Perfil' })).toBeVisible();
 });
