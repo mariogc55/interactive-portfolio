@@ -3,6 +3,7 @@ import { AppShell } from '../components/AppShell';
 import type { GraphicStatus } from '../components/AppShell';
 import { GeometricScene } from '../components/graphics/GeometricScene';
 import { InteractiveCharacter } from '../components/characters/InteractiveCharacter';
+import { SkillsSection } from '../components/skills/SkillsSection';
 import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
 import { EventBus } from '../core/events/event-bus';
@@ -171,22 +172,7 @@ export function App({ content: providedContent }: AppProps = {}) {
           <InteractiveCharacter eventBus={eventBus} />
         </div>
       </section>
-      <section aria-labelledby="skills-label" className={styles.section} id="skills">
-        <p className={styles.sectionLabel} id="skills-label">
-          Habilidades
-        </p>
-        <h2 className={styles.sectionTitle} id="skills-title">
-          Tecnologías y áreas de interés
-        </h2>
-        <ul className={styles.skillList}>
-          {content.skills.map((skill) => (
-            <li key={skill.id}>
-              <span>{skill.name}</span>
-              {skill.category ? <small>{skill.category}</small> : null}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SkillsSection skills={content.skills} />
       <section aria-labelledby="projects-label" className={styles.section} id="projects">
         <p className={styles.sectionLabel} id="projects-label">
           Proyectos
