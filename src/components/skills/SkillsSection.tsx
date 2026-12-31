@@ -38,16 +38,15 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
         </p>
       </div>
 
-      <div aria-label="Categorías de habilidades" className={styles.categoryGrid} role="list">
+      <ul aria-label="Categorías de habilidades" className={styles.categoryGrid}>
         {categories.map((category, index) => {
           const isActive = category.id === activeCategoryId;
           return (
-            <article
+            <li
               className={`${styles.categoryCard} ${isActive ? styles.categoryCardActive : ''}`}
               data-category={category.name}
               data-testid="skill-category-card"
               key={category.id}
-              role="listitem"
             >
               <button
                 aria-controls={`${category.id}-skills`}
@@ -80,10 +79,10 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
                   </li>
                 ))}
               </ul>
-            </article>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {activeCategory ? (
         <p aria-live="polite" className={styles.activeSummary} data-testid="active-skill-category">

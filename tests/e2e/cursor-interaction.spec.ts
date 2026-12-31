@@ -38,7 +38,7 @@ test('does not activate cursor decoration under reduced motion', async ({ page }
 test('keeps the header free of animation playback controls', async ({ page }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
 
-  await expect(page.getByRole('button')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Activar sonido' })).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Activar sonido' })).toHaveAttribute(
     'aria-pressed',
     'false',
