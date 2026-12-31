@@ -1,5 +1,6 @@
 /* c8 ignore file -- exercised by the real PixiJS production E2E. */
 import { useEffect, useRef } from 'react';
+import { CharacterAutonomyController } from '../../core/characters/character-autonomy';
 import { CharacterBuilder } from '../../core/characters/character-builder';
 import { CharacterReactionController } from '../../core/characters/character-reactions';
 import { CharacterTrackingMachine } from '../../core/characters/character-tracking';
@@ -170,8 +171,103 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
       },
     ]);
 
+    const resetAutonomyVisuals = (): void => {
+      character.setPartTransform('body', { x: 160, y: 112, rotation: 0, scaleX: 1, scaleY: 1 });
+      character.setPartTransform('core', { rotation: Math.PI / 4, scaleX: 1, scaleY: 1 });
+      character.setPartTransform('module-a', {
+        x: -48,
+        y: -34,
+        rotation: -0.35,
+        scaleX: 0.72,
+        scaleY: 0.72,
+      });
+      character.setPartTransform('module-b', {
+        x: 48,
+        y: 34,
+        rotation: Math.PI + 0.35,
+        scaleX: 0.72,
+        scaleY: 0.72,
+      });
+    };
+    const autonomy = new CharacterAutonomyController(character, {
+      seed: 0x15f015,
+      movementBounds: { minX: 136, maxX: 184, minY: 94, maxY: 130 },
+      initialDelayMs: 1_400,
+      restDurationMs: 2_200,
+      exploreDurationMs: 1_100,
+      gestureDurationMs: 720,
+      transformDurationMs: 600,
+      recoveryMs: 900,
+      priority: 1,
+      transformChance: 0.7,
+      onReset: resetAutonomyVisuals,
+      callbacks: {
+        rest: {
+          onUpdate: ({ character: current, elapsedMs }) => {
+            const breathe = 1 + Math.sin(elapsedMs / 420) * 0.035;
+            current.setPartTransform('core', { scaleX: breathe, scaleY: breathe });
+          },
+          onExit: ({ character: current }) =>
+            current.setPartTransform('core', { rotation: Math.PI / 4, scaleX: 1, scaleY: 1 }),
+        },
+        explore: {
+          onUpdate: ({ character: current, progress, origin, target }) => {
+            if (!origin || !target) return;
+            const eased = progress * progress * (3 - 2 * progress);
+            current.setPartTransform('body', {
+              x: origin.x + (target.x - origin.x) * eased,
+              y: origin.y + (target.y - origin.y) * eased,
+              rotation: Math.sin(progress * Math.PI) * 0.08,
+            });
+          },
+          onExit: ({ character: current, target }) =>
+            current.setPartTransform('body', {
+              x: target?.x ?? 160,
+              y: target?.y ?? 112,
+              rotation: 0,
+            }),
+        },
+        gesture: {
+          onUpdate: ({ character: current, elapsedMs }) => {
+            const wave = Math.sin(elapsedMs / 76) * 0.28;
+            current.setPartTransform('module-a', { rotation: -0.35 + wave });
+            current.setPartTransform('module-b', { rotation: Math.PI + 0.35 - wave });
+            current.setPartTransform('core', { rotation: Math.PI / 4 + wave * 0.5 });
+          },
+          onExit: ({ character: current }) => {
+            current.setPartTransform('module-a', { rotation: -0.35 });
+            current.setPartTransform('module-b', { rotation: Math.PI + 0.35 });
+            current.setPartTransform('core', { rotation: Math.PI / 4 });
+          },
+        },
+        transform: {
+          onUpdate: ({ character: current, progress }) => {
+            const pulse = Math.sin(progress * Math.PI);
+            const scale = 1 + pulse * 0.1;
+            current.setPartTransform('body', { scaleX: scale, scaleY: scale });
+            current.setPartTransform('core', {
+              scaleX: 1 + pulse * 0.18,
+              scaleY: 1 + pulse * 0.18,
+              rotation: Math.PI / 4 + pulse * 0.32,
+            });
+            const moduleScale = 0.72 + pulse * 0.12;
+            current.setPartTransform('module-a', { scaleX: moduleScale, scaleY: moduleScale });
+            current.setPartTransform('module-b', { scaleX: moduleScale, scaleY: moduleScale });
+          },
+          onExit: resetAutonomyVisuals,
+        },
+      },
+    });
+    if (reducedMotion) autonomy.pause();
+
+    const renderCharacter = (): void => {
+      const render = (renderer as unknown as { render?: (nodes: readonly unknown[]) => void })
+        .render;
+      if (typeof render === 'function') render.call(renderer, [character.getRenderable()]);
+    };
     const startLoop = (): void => {
-      if (reducedMotion || frame !== undefined) return;
+      const canRender = typeof (renderer as unknown as { render?: unknown }).render === 'function';
+      if (reducedMotion || !canRender || frame !== undefined) return;
       frame = requestAnimationFrame(update);
     };
     const update = (timestamp: number): void => {
@@ -180,10 +276,18 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
       const delta = lastFrameAt === undefined ? 16 : Math.min(timestamp - lastFrameAt, 50);
       lastFrameAt = timestamp;
       tracking.update(delta);
+      autonomy.update(delta);
       reactions.update(delta);
-      renderer.render([character.getRenderable()]);
+      renderCharacter();
       container.dataset.reactionState = reactions.snapshot.kind ?? 'idle';
-      if (targetPosition || reactions.snapshot.active || settlingFrames > 0) {
+      container.dataset.autonomyState = autonomy.snapshot.stateId;
+      if (
+        targetPosition ||
+        reactions.snapshot.active ||
+        settlingFrames > 0 ||
+        autonomy.snapshot.status === 'running' ||
+        autonomy.snapshot.recoveryMs > 0
+      ) {
         if (!targetPosition) settlingFrames -= 1;
         startLoop();
       }
@@ -209,16 +313,24 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     };
     const reactToPointer = (event: PointerEvent): void => {
       setTargetFromPointer(event);
+      autonomy.interruptForInteraction();
       if (reactions.trigger(event.pointerType === 'touch' ? 'curiosity' : 'salute'))
         publishInteraction(event);
-      if (reducedMotion) renderer.render([character.getRenderable()]);
+      if (reducedMotion) {
+        container.dataset.reactionState = reactions.snapshot.kind ?? 'idle';
+        renderCharacter();
+      }
       startLoop();
     };
     const reactToKeyboard = (event: KeyboardEvent): void => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
+      autonomy.interruptForInteraction();
       if (reactions.trigger('curiosity')) publishInteraction();
-      if (reducedMotion) renderer.render([character.getRenderable()]);
+      if (reducedMotion) {
+        container.dataset.reactionState = reactions.snapshot.kind ?? 'idle';
+        renderCharacter();
+      }
       startLoop();
     };
 
@@ -226,6 +338,15 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     container.addEventListener('pointerleave', clearTarget);
     container.addEventListener('pointerdown', reactToPointer);
     container.addEventListener('keydown', reactToKeyboard);
+    const unsubscribeActivity = eventBus?.subscribe('activity.state-changed', (state) => {
+      const animationAllowed =
+        state.visibility === 'visible' &&
+        state.focus === 'focused' &&
+        !state.manualPaused &&
+        !state.reducedMotion;
+      if (animationAllowed) autonomy.resume();
+      else autonomy.pause();
+    });
     const mount = async (): Promise<void> => {
       try {
         await renderer.mount(container, [character.getRenderable()]);
@@ -235,6 +356,8 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
         }
         mounted = true;
         container.dataset.reactionState = 'idle';
+        container.dataset.autonomyState = autonomy.snapshot.stateId;
+        if (!reducedMotion) startLoop();
       } catch {
         if (!disposed) container.dataset.reactionState = 'error';
       }
@@ -247,9 +370,11 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
       container.removeEventListener('pointerleave', clearTarget);
       container.removeEventListener('pointerdown', reactToPointer);
       container.removeEventListener('keydown', reactToKeyboard);
+      unsubscribeActivity?.();
       if (frame !== undefined) cancelAnimationFrame(frame);
       tracking.destroy();
       reactions.destroy();
+      autonomy.destroy();
       character.destroy();
       renderer.destroy();
     };
@@ -259,6 +384,7 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     <div
       aria-label="Personaje geométrico interactivo: mueve el puntero o pulsa para provocar una reacción"
       className={styles.character}
+      data-autonomy-state="rest"
       data-reaction-state="idle"
       ref={containerRef}
       role="img"

@@ -42,8 +42,10 @@ solo en el primero y verifica que el segundo conserva su transformación. El hos
 debe dejar de llamar `update` cuando la política de escena/visibilidad o `prefers-reduced-motion`
 indique una pausa; el núcleo no crea una política paralela.
 
-No se implementan IA, planificación autónoma, seguimiento del visitante, audio, física ni scheduler
-propio. El llamador suministra el delta, conecta eventos y coordina la propiedad de transformaciones.
+RF-012 no implementa IA, planificación autónoma, seguimiento del visitante, audio, física ni
+scheduler propio. El llamador suministra el delta, conecta eventos y coordina la propiedad de
+transformaciones. RF-015 añade la autonomía en un controlador separado sobre esta máquina, sin
+cambiar el alcance ni las garantías de RF-012.
 
 ## Pruebas y medición
 
@@ -55,4 +57,3 @@ propio. El llamador suministra el delta, conecta eventos y coordina la propiedad
   con 1, 4, 16 y 32 personajes. `behaviorUpdates` cuenta actualizaciones, `callbacks` son
   invocaciones temporizadas, `renderedFrames` son unidades de render lógico y `updateMs` es CPU
   acumulada de actualización. No son frames GPU.
-
