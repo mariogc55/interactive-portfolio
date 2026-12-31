@@ -25,11 +25,10 @@
   scroll-margin-top: 8rem;
   opacity: var(--scroll-opacity, 1);
   transform: translate3d(
-      0,
-      calc(var(--scene-transition-y, 0px) + var(--scroll-translate-y, 0px)),
-      0
-    )
-    scale(var(--scroll-scale, 1));
+    0,
+    calc(var(--scene-transition-y, 0px) + var(--scroll-translate-y, 0px)),
+    0
+  );
 }
 
 .profileSection {
