@@ -37,7 +37,7 @@ Los fallos de `create`, `activate`, `pause`, `resume` y `dispose` se envuelven e
 
 `App` crea un único `EventBus<PortfolioEventMap>` y lo comparte con `AppShell`, `Navigation` y `GeometricScene`. La navegación publica `navigation.section-requested` al comenzar una navegación y `navigation.section-confirmed` después de la carga inicial o de `hashchange`.
 
-El administrador reacciona al segundo evento, no a la intención inicial. Por ello los fragmentos directos, las recargas y el historial siguen dependiendo de los enlaces HTML y del navegador. El cambio a `home` monta un solo canvas; al salir se cancela GSAP, se destruye PixiJS y se liberan la instancia y el registro gráfico. StrictMode puede montar el efecto dos veces, pero las solicitudes obsoletas se invalidan y no dejan recursos activos.
+El administrador reacciona al segundo evento, no a la intención inicial. Por ello los fragmentos directos, las recargas y el historial siguen dependiendo de los enlaces HTML y del navegador. El cambio a `home` monta un solo canvas; al salir se cancela GSAP, se destruye PixiJS y se liberan la instancia y el registro gráfico. RF-018 coordina además una transición visual independiente y cancelable sobre las secciones, sin retrasar la navegación nativa. StrictMode puede montar el efecto dos veces, pero las solicitudes obsoletas se invalidan y no dejan recursos activos.
 
 ## Prevención de fugas y limitaciones
 
@@ -45,6 +45,6 @@ El administrador reacciona al segundo evento, no a la intención inicial. Por el
 - No se permite montar una segunda aplicación PixiJS en el mismo renderer.
 - La escena gráfica no captura eventos ni sustituye el contenido semántico.
 - `prefers-reduced-motion` conserva la composición estática.
-- Las escenas no implementan todavía transiciones, scroll, cursor/touch, personajes, partículas, física, audio ni comportamiento autónomo.
+- Las transiciones visuales de RF-018 se mantienen separadas del ciclo de escena; el resto de responsabilidades gráficas conservan sus propietarios.
 - El `AbortSignal` es cooperativo: una fábrica externa debe observarlo para cancelar trabajo costoso.
 - La carga inicial sigue incluyendo PixiJS y GSAP. La división de chunks y la carga diferida quedan como optimizaciones futuras; no se altera el umbral de Vite para ocultar la advertencia.
