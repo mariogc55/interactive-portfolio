@@ -22,6 +22,7 @@ export type PersonalProfile = {
   readonly displayName?: string;
   readonly professionalTitle?: string;
   readonly summary?: string;
+  readonly interests?: readonly string[];
   readonly location?: string;
   readonly portrait?: MediaResource;
 };

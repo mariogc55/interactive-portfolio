@@ -173,3 +173,7 @@ La arquitectura está documentada en [`character-reactions.md`](./docs/developme
 ## Comportamiento autónomo RF-015
 
 La arquitectura está documentada en [`character-autonomy.md`](./docs/development/character-autonomy.md). El personaje de Perfil ejecuta un ciclo autónomo configurable de reposo, exploración delimitada, gestos y transformaciones ocasionales mediante [`CharacterAutonomyController`](./src/core/characters/character-autonomy.ts). La interacción del visitante interrumpe la autonomía, restaura la composición y permite una recuperación pausada. No se reproduce audio autónomo, no se añaden controles ni personajes adicionales y se respetan visibilidad, foco, movimiento reducido y cleanup.
+
+## Sección Perfil RF-024
+
+La sección de Perfil presenta el título, resumen e intereses autorizados desde [`site.ts`](./src/content/site.ts), con una composición responsive separada de Inicio. El personaje geométrico modular reutiliza el constructor, seguimiento, reacciones y autonomía existentes en un único renderer; su diseño, estados y validación están documentados en [`profile-section.md`](./docs/development/profile-section.md).

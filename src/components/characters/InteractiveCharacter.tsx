@@ -13,6 +13,20 @@ import styles from './InteractiveCharacter.module.css';
 const ORANGE = 0xff7900;
 const DARK_ORANGE = 0x9a3f00;
 const BLACK = 0x000000;
+const TRANSITION_SMOOTHING_MS = 52;
+const SMOOTHED_PART_IDS = [
+  'body',
+  'core',
+  'halo',
+  'orbit-a',
+  'orbit-b',
+  'sensor',
+  'module-a',
+  'module-b',
+  'node-a',
+  'node-b',
+  'negative-core',
+] as const;
 
 export type InteractiveCharacterProps = { readonly eventBus?: EventBus<PortfolioEventMap> };
 
@@ -36,6 +50,30 @@ const definition = {
         transform: { x: 0, y: 0, rotation: Math.PI / 4 },
       },
       {
+        id: 'halo',
+        geometry: {
+          kind: 'inline' as const,
+          geometry: polygon('halo-geometry', 8, 68, DARK_ORANGE, 0),
+        },
+        transform: { x: 0, y: 0, rotation: Math.PI / 8 },
+        renderOrder: -2,
+      },
+      {
+        id: 'orbit-a',
+        geometry: { kind: 'inline' as const, geometry: circle('orbit-a-geometry', 28, ORANGE) },
+        transform: { x: -34, y: -18, rotation: 0 },
+        renderOrder: -1,
+      },
+      {
+        id: 'orbit-b',
+        geometry: {
+          kind: 'inline' as const,
+          geometry: circle('orbit-b-geometry', 20, DARK_ORANGE, 0.08),
+        },
+        transform: { x: 34, y: 18, rotation: 0 },
+        renderOrder: -1,
+      },
+      {
         id: 'sensor',
         geometry: {
           kind: 'inline' as const,
@@ -52,6 +90,16 @@ const definition = {
         id: 'module-b',
         geometry: { kind: 'inline' as const, geometry: triangle('module-b-geometry', ORANGE) },
         transform: { x: 48, y: 34, rotation: Math.PI + 0.35, scaleX: 0.72, scaleY: 0.72 },
+      },
+      {
+        id: 'node-a',
+        geometry: { kind: 'inline' as const, geometry: square('node-a-geometry', 9, ORANGE, 0.3) },
+        transform: { x: -70, y: -4, rotation: Math.PI / 4 },
+      },
+      {
+        id: 'node-b',
+        geometry: { kind: 'inline' as const, geometry: square('node-b-geometry', 9, ORANGE, 0.3) },
+        transform: { x: 70, y: 4, rotation: Math.PI / 4 },
       },
       {
         id: 'negative-core',
@@ -82,13 +130,17 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     let frame: number | undefined;
     let lastFrameAt: number | undefined;
     let settlingFrames = 0;
+    const renderedTransforms = new Map<string, CharacterTransformSnapshot>();
     let mounted = false;
     let disposed = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const tracking = new CharacterTrackingMachine(character, {
-      origin: () => character.getPartSnapshot('body').transform,
+      origin: { x: 160, y: 112 },
       target: { getPosition: () => targetPosition },
-      bindings: [{ partId: 'sensor', kind: 'rotation', maxRotation: 0.65 }],
+      bindings: [
+        { partId: 'sensor', kind: 'rotation', maxRotation: 0.65 },
+        { partId: 'body', kind: 'position', maxOffset: { x: 12, y: 8 } },
+      ],
       smoothingMs: 90,
     });
     const reactions = new CharacterReactionController(character, [
@@ -105,10 +157,14 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
             scaleY: 0.82,
           });
           current.setPartTransform('body', { rotation: wave * 0.18 });
+          current.setPartTransform('orbit-a', { rotation: wave * 0.8 });
+          current.setPartTransform('node-a', { rotation: Math.PI / 4 + wave });
         },
         onExit: ({ character: current }) => {
           current.setPartTransform('module-a', { rotation: -0.35, scaleX: 0.72, scaleY: 0.72 });
           current.setPartTransform('body', { rotation: 0 });
+          current.setPartTransform('orbit-a', { rotation: 0 });
+          current.setPartTransform('node-a', { rotation: Math.PI / 4 });
         },
       },
       {
@@ -125,12 +181,18 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
             rotation: pulse * 0.08,
           });
           current.setPartTransform('core', { scaleX: 1 + pulse * 0.22, scaleY: 1 + pulse * 0.22 });
+          current.setPartTransform('halo', { scaleX: 1 + pulse * 0.16, scaleY: 1 + pulse * 0.16 });
+          current.setPartTransform('orbit-a', { x: -34 - pulse * 8, y: -18 - pulse * 5 });
+          current.setPartTransform('orbit-b', { x: 34 + pulse * 8, y: 18 + pulse * 5 });
           current.setPartTransform('module-a', { x: -48 - pulse * 10, y: -34 - pulse * 8 });
           current.setPartTransform('module-b', { x: 48 + pulse * 10, y: 34 + pulse * 8 });
         },
         onExit: ({ character: current }) => {
           current.setPartTransform('body', { scaleX: 1, scaleY: 1, rotation: 0 });
           current.setPartTransform('core', { scaleX: 1, scaleY: 1 });
+          current.setPartTransform('halo', { scaleX: 1, scaleY: 1 });
+          current.setPartTransform('orbit-a', { x: -34, y: -18 });
+          current.setPartTransform('orbit-b', { x: 34, y: 18 });
           current.setPartTransform('module-a', { x: -48, y: -34 });
           current.setPartTransform('module-b', { x: 48, y: 34 });
         },
@@ -144,10 +206,12 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
           const progress = Math.sin(Math.min(elapsedMs / 580, 1) * Math.PI);
           current.setPartTransform('body', { x: 160 - progress * 24, rotation: -progress * 0.18 });
           current.setPartTransform('core', { rotation: Math.PI / 4 + progress * 0.5 });
+          current.setPartTransform('halo', { rotation: -progress * 0.3 });
         },
         onExit: ({ character: current }) => {
           current.setPartTransform('body', { x: 160, rotation: 0 });
           current.setPartTransform('core', { rotation: Math.PI / 4 });
+          current.setPartTransform('halo', { rotation: Math.PI / 8 });
         },
       },
       {
@@ -161,12 +225,16 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
           current.setPartTransform('core', { rotation: Math.PI / 4 + sway * 2 });
           current.setPartTransform('module-a', { rotation: -0.35 - sway });
           current.setPartTransform('module-b', { rotation: Math.PI + 0.35 + sway });
+          current.setPartTransform('orbit-a', { rotation: sway * 2 });
+          current.setPartTransform('orbit-b', { rotation: -sway * 2 });
         },
         onExit: ({ character: current }) => {
           current.setPartTransform('body', { rotation: 0 });
           current.setPartTransform('core', { rotation: Math.PI / 4 });
           current.setPartTransform('module-a', { rotation: -0.35 });
           current.setPartTransform('module-b', { rotation: Math.PI + 0.35 });
+          current.setPartTransform('orbit-a', { rotation: 0 });
+          current.setPartTransform('orbit-b', { rotation: 0 });
         },
       },
     ]);
@@ -188,6 +256,29 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
         scaleX: 0.72,
         scaleY: 0.72,
       });
+      character.setPartTransform('halo', {
+        x: 0,
+        y: 0,
+        rotation: Math.PI / 8,
+        scaleX: 1,
+        scaleY: 1,
+      });
+      character.setPartTransform('orbit-a', { x: -34, y: -18, rotation: 0, scaleX: 1, scaleY: 1 });
+      character.setPartTransform('orbit-b', { x: 34, y: 18, rotation: 0, scaleX: 1, scaleY: 1 });
+      character.setPartTransform('node-a', {
+        x: -70,
+        y: -4,
+        rotation: Math.PI / 4,
+        scaleX: 1,
+        scaleY: 1,
+      });
+      character.setPartTransform('node-b', {
+        x: 70,
+        y: 4,
+        rotation: Math.PI / 4,
+        scaleX: 1,
+        scaleY: 1,
+      });
     };
     const autonomy = new CharacterAutonomyController(character, {
       seed: 0x15f015,
@@ -206,6 +297,7 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
           onUpdate: ({ character: current, elapsedMs }) => {
             const breathe = 1 + Math.sin(elapsedMs / 420) * 0.035;
             current.setPartTransform('core', { scaleX: breathe, scaleY: breathe });
+            current.setPartTransform('orbit-a', { rotation: Math.sin(elapsedMs / 600) * 0.08 });
           },
           onExit: ({ character: current }) =>
             current.setPartTransform('core', { rotation: Math.PI / 4, scaleX: 1, scaleY: 1 }),
@@ -233,11 +325,15 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
             current.setPartTransform('module-a', { rotation: -0.35 + wave });
             current.setPartTransform('module-b', { rotation: Math.PI + 0.35 - wave });
             current.setPartTransform('core', { rotation: Math.PI / 4 + wave * 0.5 });
+            current.setPartTransform('orbit-a', { rotation: wave });
+            current.setPartTransform('orbit-b', { rotation: -wave });
           },
           onExit: ({ character: current }) => {
             current.setPartTransform('module-a', { rotation: -0.35 });
             current.setPartTransform('module-b', { rotation: Math.PI + 0.35 });
             current.setPartTransform('core', { rotation: Math.PI / 4 });
+            current.setPartTransform('orbit-a', { rotation: 0 });
+            current.setPartTransform('orbit-b', { rotation: 0 });
           },
         },
         transform: {
@@ -253,6 +349,10 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
             const moduleScale = 0.72 + pulse * 0.12;
             current.setPartTransform('module-a', { scaleX: moduleScale, scaleY: moduleScale });
             current.setPartTransform('module-b', { scaleX: moduleScale, scaleY: moduleScale });
+            current.setPartTransform('halo', {
+              scaleX: 1 + pulse * 0.14,
+              scaleY: 1 + pulse * 0.14,
+            });
           },
           onExit: resetAutonomyVisuals,
         },
@@ -260,10 +360,25 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     });
     if (reducedMotion) autonomy.pause();
 
-    const renderCharacter = (): void => {
+    const renderCharacter = (deltaMs = 16): void => {
       const render = (renderer as unknown as { render?: (nodes: readonly unknown[]) => void })
         .render;
-      if (typeof render === 'function') render.call(renderer, [character.getRenderable()]);
+      if (typeof render !== 'function') return;
+      const smoothing = 1 - Math.exp(-Math.max(deltaMs, 0) / TRANSITION_SMOOTHING_MS);
+      for (const partId of SMOOTHED_PART_IDS) {
+        const target = character.getPartSnapshot(partId).transform;
+        const previous = renderedTransforms.get(partId) ?? target;
+        const next = {
+          x: interpolate(previous.x, target.x, smoothing),
+          y: interpolate(previous.y, target.y, smoothing),
+          rotation: interpolateAngle(previous.rotation, target.rotation, smoothing),
+          scaleX: interpolate(previous.scaleX, target.scaleX, smoothing),
+          scaleY: interpolate(previous.scaleY, target.scaleY, smoothing),
+        };
+        character.setPartTransform(partId, next);
+        renderedTransforms.set(partId, next);
+      }
+      render.call(renderer, [character.getRenderable()]);
     };
     const startLoop = (): void => {
       const canRender = typeof (renderer as unknown as { render?: unknown }).render === 'function';
@@ -273,12 +388,13 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     const update = (timestamp: number): void => {
       frame = undefined;
       if (disposed || !mounted) return;
-      const delta = lastFrameAt === undefined ? 16 : Math.min(timestamp - lastFrameAt, 50);
+      const delta =
+        lastFrameAt === undefined ? 16 : Math.max(0, Math.min(timestamp - lastFrameAt, 50));
       lastFrameAt = timestamp;
       tracking.update(delta);
       autonomy.update(delta);
       reactions.update(delta);
-      renderCharacter();
+      renderCharacter(delta);
       container.dataset.reactionState = reactions.snapshot.kind ?? 'idle';
       container.dataset.autonomyState = autonomy.snapshot.stateId;
       if (
@@ -418,6 +534,26 @@ function triangle(id: string, fill: number) {
   };
 }
 
+function circle(id: string, radius: number, stroke: number, fillOpacity = 0) {
+  return {
+    id,
+    kind: 'circle' as const,
+    radius,
+    transform: { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 },
+    style: { fill: stroke, fillOpacity, stroke, strokeWidth: 2, opacity: 1, visible: true },
+  };
+}
+
+function square(id: string, size: number, fill: number, fillOpacity = 0) {
+  return {
+    id,
+    kind: 'square' as const,
+    size,
+    transform: { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 },
+    style: { fill, fillOpacity, stroke: fill, strokeWidth: 2, opacity: 1, visible: true },
+  };
+}
+
 function line(
   id: string,
   startX: number,
@@ -454,4 +590,21 @@ function createCharacterInteractionState(event?: PointerEvent): CursorInteractio
     contact: 'none' as const,
     timestamp: performance.now(),
   };
+}
+
+type CharacterTransformSnapshot = {
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+};
+
+function interpolate(from: number, to: number, progress: number): number {
+  return from + (to - from) * progress;
+}
+
+function interpolateAngle(from: number, to: number, progress: number): number {
+  const shortestDelta = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + shortestDelta * progress;
 }

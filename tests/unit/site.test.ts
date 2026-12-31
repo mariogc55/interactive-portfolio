@@ -12,6 +12,11 @@ describe('siteContent', () => {
 
   it('keeps unavailable content optional and collections empty', () => {
     expect(siteContent.profile.displayName).toBe('Mario Guerrero');
+    expect(siteContent.profile.interests).toEqual([
+      'Desarrollo de software',
+      'Inteligencia artificial',
+      'Retrieval-Augmented Generation (RAG)',
+    ]);
     expect(siteContent.education).toEqual([]);
     expect(siteContent.experience).toEqual([]);
     expect(siteContent.contact.email).toBeUndefined();
