@@ -1,8 +1,7 @@
 .character {
   width: min(100%, 20rem);
-  min-height: 14rem;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-small);
+  height: 14rem;
+  min-height: 0;
   outline: none;
   touch-action: none;
 }
@@ -14,7 +13,7 @@
   pointer-events: none;
 }
 
-.character:focus-visible,
-.character:hover {
-  border-color: var(--color-accent);
+.character:focus-visible {
+  outline: var(--border-width) solid var(--color-accent);
+  outline-offset: var(--space-1);
 }

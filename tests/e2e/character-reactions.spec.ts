@@ -1,16 +1,57 @@
 import { expect, test } from '@playwright/test';
 
 test('integrates a reactive geometric character in Profile', async ({ page }) => {
-  await page.goto('./', { waitUntil: 'networkidle' });
+  await page.goto('./#profile', { waitUntil: 'networkidle' });
   const character = page.getByRole('img', { name: /Personaje geométrico interactivo/ });
+  const profile = page.getByRole('region', { name: 'Perfil' });
+  const skills = page.getByRole('region', { name: 'Habilidades' });
   await character.scrollIntoViewIfNeeded();
   await expect(character).toBeVisible();
+  await expect(character.locator('canvas')).toHaveCount(1);
+
+  const geometry = await profile.evaluate((profileElement) => {
+    const characterElement = profileElement.querySelector('[role="img"]');
+    const skillsElement = document.getElementById('skills');
+    const profileRect = profileElement.getBoundingClientRect();
+    const characterRect = characterElement?.getBoundingClientRect();
+    const skillsRect = skillsElement?.getBoundingClientRect();
+    return {
+      contained:
+        Boolean(characterRect) &&
+        characterRect!.top >= profileRect.top &&
+        characterRect!.bottom <= profileRect.bottom &&
+        characterRect!.left >= profileRect.left &&
+        characterRect!.right <= profileRect.right,
+      separated: Boolean(characterRect && skillsRect && characterRect.bottom <= skillsRect.top),
+    };
+  });
+  expect(geometry.contained).toBe(true);
+  expect(geometry.separated).toBe(true);
 
   await character.hover();
+  const before = await character.screenshot({ animations: 'disabled' });
+  const characterBox = await character.boundingBox();
+  expect(characterBox).not.toBeNull();
+  if (!characterBox) return;
+  await page.mouse.move(
+    characterBox.x + characterBox.width * 0.9,
+    characterBox.y + characterBox.height * 0.2,
+  );
+  await page.waitForTimeout(250);
+  const after = await character.screenshot({ animations: 'disabled' });
+  expect(Buffer.compare(before, after)).not.toBe(0);
+
   await character.click();
   await expect(character).toHaveAttribute('data-reaction-state', /salute|curiosity/);
 
   await character.focus();
   await page.keyboard.press('Enter');
   await expect(character).toHaveAttribute('data-reaction-state', /curiosity|salute/);
+
+  await page.getByRole('link', { name: 'Habilidades' }).click();
+  await expect(page).toHaveURL(/#skills$/);
+  await expect(skills).toBeVisible();
+  await page.getByRole('link', { name: 'Perfil' }).click();
+  await expect(page).toHaveURL(/#profile$/);
+  await expect(profile).toBeVisible();
 });

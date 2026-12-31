@@ -133,14 +133,20 @@ export function App({ content: providedContent }: AppProps = {}) {
           />
         </div>
       </section>
-      <section aria-labelledby="profile-label" className={styles.section} id="profile">
-        <p className={styles.sectionLabel} id="profile-label">
-          Perfil
-        </p>
-        <h2 className={styles.sectionTitle} id="profile-title">
-          {content.profile.professionalTitle}
-        </h2>
-        <p className={styles.description}>{content.profile.summary}</p>
+      <section
+        aria-labelledby="profile-label"
+        className={`${styles.section} ${styles.profileSection}`}
+        id="profile"
+      >
+        <div className={styles.profileContent}>
+          <p className={styles.sectionLabel} id="profile-label">
+            Perfil
+          </p>
+          <h2 className={styles.sectionTitle} id="profile-title">
+            {content.profile.professionalTitle}
+          </h2>
+          <p className={styles.description}>{content.profile.summary}</p>
+        </div>
         <InteractiveCharacter />
       </section>
       <section aria-labelledby="skills-label" className={styles.section} id="skills">

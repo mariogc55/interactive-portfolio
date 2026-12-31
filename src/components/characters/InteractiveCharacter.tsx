@@ -57,6 +57,8 @@ export function InteractiveCharacter() {
     let frame: number | undefined;
     let lastFrameAt: number | undefined;
     let settlingFrames = 0;
+    let mounted = false;
+    let disposed = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const tracking = new CharacterTrackingMachine(character, {
       origin: () => character.getPartSnapshot('body').transform,
@@ -110,6 +112,7 @@ export function InteractiveCharacter() {
     };
     const update = (timestamp: number): void => {
       frame = undefined;
+      if (disposed || !mounted) return;
       const delta = lastFrameAt === undefined ? 16 : Math.min(timestamp - lastFrameAt, 50);
       lastFrameAt = timestamp;
       tracking.update(delta);
@@ -122,6 +125,7 @@ export function InteractiveCharacter() {
       }
     };
     const setTargetFromPointer = (event: PointerEvent): void => {
+      if (disposed) return;
       const bounds = container.getBoundingClientRect();
       targetPosition = {
         x: ((event.clientX - bounds.left) / Math.max(bounds.width, 1)) * 320,
@@ -131,6 +135,7 @@ export function InteractiveCharacter() {
       startLoop();
     };
     const clearTarget = (): void => {
+      if (disposed) return;
       targetPosition = undefined;
       settlingFrames = 18;
       startLoop();
@@ -152,9 +157,23 @@ export function InteractiveCharacter() {
     container.addEventListener('pointerdown', reactToPointer);
     container.addEventListener('keydown', reactToKeyboard);
 
-    void renderer.mount(container, [character.getRenderable()]);
-    container.dataset.reactionState = 'idle';
+    const mount = async (): Promise<void> => {
+      try {
+        await renderer.mount(container, [character.getRenderable()]);
+        if (disposed) {
+          renderer.destroy();
+          return;
+        }
+        mounted = true;
+        container.dataset.reactionState = 'idle';
+      } catch {
+        if (!disposed) container.dataset.reactionState = 'error';
+      }
+    };
+    void mount();
     return () => {
+      disposed = true;
+      mounted = false;
       container.removeEventListener('pointermove', setTargetFromPointer);
       container.removeEventListener('pointerleave', clearTarget);
       container.removeEventListener('pointerdown', reactToPointer);
