@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { GeometricScene } from '../components/graphics/GeometricScene';
+import { InteractiveCharacter } from '../components/characters/InteractiveCharacter';
 import type { SiteContent } from '../content/models';
 import { getSiteContent } from '../content/site';
 import { EventBus } from '../core/events/event-bus';
@@ -140,6 +141,7 @@ export function App({ content: providedContent }: AppProps = {}) {
           {content.profile.professionalTitle}
         </h2>
         <p className={styles.description}>{content.profile.summary}</p>
+        <InteractiveCharacter />
       </section>
       <section aria-labelledby="skills-label" className={styles.section} id="skills">
         <p className={styles.sectionLabel} id="skills-label">

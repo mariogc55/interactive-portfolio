@@ -1,0 +1,20 @@
+.character {
+  width: min(100%, 20rem);
+  min-height: 14rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-small);
+  outline: none;
+  touch-action: none;
+}
+
+.character :global(canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.character:focus-visible,
+.character:hover {
+  border-color: var(--color-accent);
+}
