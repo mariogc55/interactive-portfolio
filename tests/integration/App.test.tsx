@@ -1,7 +1,32 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/app/App';
 import { siteContent } from '../../src/content/site';
+
+vi.mock('../../src/components/characters/InteractiveCharacter', () => ({
+  InteractiveCharacter: () => <div data-testid="interactive-character-mock" />,
+}));
+
+vi.mock('../../src/infrastructure/audio/web-audio-adapter', () => ({
+  WebAudioAdapter: class {
+    readonly supported = true;
+    async unlock(): Promise<void> {}
+    async register(): Promise<void> {}
+    async play() {
+      return {
+        finished: Promise.resolve(),
+        stop() {},
+        pause() {},
+        resume() {},
+        setVolume() {},
+        destroy() {},
+      };
+    }
+    dispose() {}
+  },
+}));
+
+afterEach(() => cleanup());
 
 describe('App', () => {
   it('renders the current application shell and semantic content', () => {
@@ -35,5 +60,21 @@ describe('App', () => {
 
     expect(screen.getByText('Skill sin categoría')).toBeVisible();
     expect(screen.queryByText('undefined')).not.toBeInTheDocument();
+  });
+
+  it('activates and silences audio only through the header control', async () => {
+    render(<App />);
+    const button = screen.getByRole('button', { name: 'Activar sonido' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(button);
+    expect(await screen.findByRole('button', { name: 'Silenciar sonido' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Silenciar sonido' }));
+    expect(screen.getByRole('button', { name: 'Activar sonido' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 });

@@ -18,5 +18,5 @@ test('keeps the application mounted after prolonged activity lifecycle', async (
     'data-animation-state',
     'playing',
   );
-  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.getByTestId('geometric-scene').locator('canvas')).toHaveCount(1);
 });

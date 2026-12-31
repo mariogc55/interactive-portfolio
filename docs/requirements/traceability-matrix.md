@@ -123,3 +123,9 @@ Estado: En revisión. Implementación en `src/core/audio/` y `src/infrastructure
 
 Integración real: `src/app/App.tsx`, `src/components/navigation/Navigation.tsx`,
 `src/infrastructure/audio/home-interaction-sound.ts` y `tests/e2e/audio-interaction.spec.ts`.
+
+### Evidencia RF-014
+
+Estado: En revisión. Implementación en `src/core/characters/reaction-types.ts`,
+`src/core/characters/character-reactions.ts` y `src/components/characters/InteractiveCharacter.tsx`;
+pruebas en `tests/unit/character-reactions.test.ts` y `tests/e2e/character-reactions.spec.ts`.

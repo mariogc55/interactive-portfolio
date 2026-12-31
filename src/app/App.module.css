@@ -25,6 +25,16 @@
   scroll-margin-top: 8rem;
 }
 
+.profileSection {
+  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
+  align-items: center;
+  column-gap: var(--space-8);
+}
+
+.profileContent {
+  min-width: 0;
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -162,6 +172,15 @@
 }
 
 @media (max-width: 48rem) {
+  .profileSection {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .profileSection > [role='img'] {
+    justify-self: center;
+  }
+
   .section {
     min-height: auto;
     scroll-margin-top: 10rem;
