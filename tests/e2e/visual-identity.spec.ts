@@ -47,10 +47,9 @@ test('applies the visual identity without horizontal overflow', async ({ page })
     expect(canvasMetrics.height).toBeGreaterThanOrEqual(canvasMetrics.clientHeight - 1);
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(245, 245, 245)');
-  await expect(page.getByText(/Estudiante de Ingeniería de Sistemas/)).toHaveCSS(
-    'color',
-    'rgb(184, 184, 184)',
-  );
+  await expect(
+    page.getByTestId('hero-content').getByText(/Estudiante de Ingeniería de Sistemas/),
+  ).toHaveCSS('color', 'rgb(184, 184, 184)');
 });
 
 test('resizes the graphical surface with its container', async ({ page }) => {

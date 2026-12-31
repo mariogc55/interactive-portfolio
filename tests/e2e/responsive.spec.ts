@@ -23,9 +23,7 @@ test('keeps essential content and navigation usable at the viewport size', async
   expect(layoutState.headingWithinViewport).toBe(true);
   expect(layoutState.mainWithinViewport).toBe(true);
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: 'Interactive Portfolio', level: 1 }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mario Guerrero', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Proyectos' })).toBeVisible();
 });
 
