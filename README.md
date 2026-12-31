@@ -110,6 +110,10 @@ El administrador tipado y agnóstico de escenas está documentado en [`scene-man
 
 La arquitectura está documentada en [`scene-transitions.md`](./docs/development/scene-transitions.md). [`SceneTransitionController`](./src/core/scenes/scene-transition-controller.ts) coordina entradas y salidas breves con GSAP, cancela transiciones obsoletas en navegaciones consecutivas y respeta `prefers-reduced-motion` sin bloquear enlaces, hashes, historial ni scroll.
 
+## Animaciones vinculadas al desplazamiento RF-019
+
+La arquitectura está documentada en [`scroll-animations.md`](./docs/development/scroll-animations.md). [`ScrollAnimationController`](./src/infrastructure/scroll/scroll-animation-controller.ts) usa progreso normalizado, `requestAnimationFrame` e `IntersectionObserver` para aplicar efectos progresivos y reversibles en las secciones sin scroll hijacking, audio automático ni conflictos con RF-018.
+
 ## Interacción con el cursor RF-003
 
 La interacción de cursor está documentada en [`cursor-interaction.md`](./docs/development/cursor-interaction.md). Usa Pointer Events, coordenadas locales y normalizadas, velocidad, dirección, proximidad, entrada/salida y agrupación por `requestAnimationFrame`. La escena `home` aplica desplazamientos decorativos limitados a las figuras sin interferir con la animación GSAP existente, los controles HTML ni el contenido accesible.

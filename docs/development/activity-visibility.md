@@ -41,4 +41,4 @@ El núcleo está en `src/core/activity/activity-visibility-manager.ts` y publica
 
 ## Rendimiento y accesibilidad
 
-No hay polling permanente ni ticker adicional. El único temporizador activo corresponde al umbral de inactividad y se cancela al ocultar, reprogramar o destruir. La navegación, el teclado, el foco y el contenido HTML permanecen disponibles; la interacción gráfica es decorativa. No se implementan todavía scroll animation, audio, inactividad persistida, calidad adaptable ni panel de configuración.
+No hay polling permanente ni ticker adicional. El único temporizador activo corresponde al umbral de inactividad y se cancela al ocultar, reprogramar o destruir. La navegación, el teclado, el foco y el contenido HTML permanecen disponibles; la interacción gráfica es decorativa. RF-019 reutiliza este estado para pausar y restablecer las variables de scroll; no se añaden audio, inactividad persistida, calidad adaptable ni panel de configuración.
