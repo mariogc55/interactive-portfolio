@@ -67,3 +67,32 @@ test('integrates a reactive geometric character in Profile', async ({ page }, te
   await expect(page).toHaveURL(/#profile$/);
   await expect(profile).toBeVisible();
 });
+
+test('keeps mouse focus quiet and keyboard focus visible', async ({ page }) => {
+  await page.goto('./#profile', { waitUntil: 'networkidle' });
+  const character = page.getByRole('img', { name: /Personaje geométrico interactivo/ });
+  await character.scrollIntoViewIfNeeded();
+
+  await character.click();
+  const mouseFocus = await character.evaluate((element) => {
+    const styles = getComputedStyle(element);
+    return {
+      focusVisible: element.matches(':focus-visible'),
+      outlineStyle: styles.outlineStyle,
+      boxShadow: styles.boxShadow,
+    };
+  });
+  expect(mouseFocus.focusVisible).toBe(false);
+  expect(mouseFocus.outlineStyle).toBe('none');
+  expect(mouseFocus.boxShadow).toBe('none');
+
+  await page.getByRole('link', { name: 'Inicio' }).focus();
+  for (let index = 0; index < 6; index += 1) {
+    await page.keyboard.press('Tab');
+    if (await character.evaluate((element) => document.activeElement === element)) break;
+  }
+  await expect(character).toBeFocused();
+  await expect
+    .poll(() => character.evaluate((element) => element.matches(':focus-visible')))
+    .toBe(true);
+});

@@ -13,6 +13,20 @@ import styles from './InteractiveCharacter.module.css';
 const ORANGE = 0xff7900;
 const DARK_ORANGE = 0x9a3f00;
 const BLACK = 0x000000;
+const TRANSITION_SMOOTHING_MS = 52;
+const SMOOTHED_PART_IDS = [
+  'body',
+  'core',
+  'halo',
+  'orbit-a',
+  'orbit-b',
+  'sensor',
+  'module-a',
+  'module-b',
+  'node-a',
+  'node-b',
+  'negative-core',
+] as const;
 
 export type InteractiveCharacterProps = { readonly eventBus?: EventBus<PortfolioEventMap> };
 
@@ -116,6 +130,7 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     let frame: number | undefined;
     let lastFrameAt: number | undefined;
     let settlingFrames = 0;
+    const renderedTransforms = new Map<string, CharacterTransformSnapshot>();
     let mounted = false;
     let disposed = false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -345,10 +360,25 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     });
     if (reducedMotion) autonomy.pause();
 
-    const renderCharacter = (): void => {
+    const renderCharacter = (deltaMs = 16): void => {
       const render = (renderer as unknown as { render?: (nodes: readonly unknown[]) => void })
         .render;
-      if (typeof render === 'function') render.call(renderer, [character.getRenderable()]);
+      if (typeof render !== 'function') return;
+      const smoothing = 1 - Math.exp(-Math.max(deltaMs, 0) / TRANSITION_SMOOTHING_MS);
+      for (const partId of SMOOTHED_PART_IDS) {
+        const target = character.getPartSnapshot(partId).transform;
+        const previous = renderedTransforms.get(partId) ?? target;
+        const next = {
+          x: interpolate(previous.x, target.x, smoothing),
+          y: interpolate(previous.y, target.y, smoothing),
+          rotation: interpolateAngle(previous.rotation, target.rotation, smoothing),
+          scaleX: interpolate(previous.scaleX, target.scaleX, smoothing),
+          scaleY: interpolate(previous.scaleY, target.scaleY, smoothing),
+        };
+        character.setPartTransform(partId, next);
+        renderedTransforms.set(partId, next);
+      }
+      render.call(renderer, [character.getRenderable()]);
     };
     const startLoop = (): void => {
       const canRender = typeof (renderer as unknown as { render?: unknown }).render === 'function';
@@ -358,12 +388,13 @@ export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
     const update = (timestamp: number): void => {
       frame = undefined;
       if (disposed || !mounted) return;
-      const delta = lastFrameAt === undefined ? 16 : Math.min(timestamp - lastFrameAt, 50);
+      const delta =
+        lastFrameAt === undefined ? 16 : Math.max(0, Math.min(timestamp - lastFrameAt, 50));
       lastFrameAt = timestamp;
       tracking.update(delta);
       autonomy.update(delta);
       reactions.update(delta);
-      renderCharacter();
+      renderCharacter(delta);
       container.dataset.reactionState = reactions.snapshot.kind ?? 'idle';
       container.dataset.autonomyState = autonomy.snapshot.stateId;
       if (
@@ -559,4 +590,21 @@ function createCharacterInteractionState(event?: PointerEvent): CursorInteractio
     contact: 'none' as const,
     timestamp: performance.now(),
   };
+}
+
+type CharacterTransformSnapshot = {
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+};
+
+function interpolate(from: number, to: number, progress: number): number {
+  return from + (to - from) * progress;
+}
+
+function interpolateAngle(from: number, to: number, progress: number): number {
+  const shortestDelta = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + shortestDelta * progress;
 }
