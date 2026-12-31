@@ -33,10 +33,10 @@ describe('App', () => {
     render(<App />);
 
     expect(screen.getByRole('main')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Interactive Portfolio' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Interactive Portfolio', level: 1 })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Mario Guerrero' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mario Guerrero', level: 1 })).toBeVisible();
     expect(screen.getByText('Portafolio personal')).toBeVisible();
-    expect(screen.getByText('Portafolio interactivo personal.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Frontend Developer', level: 2 })).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '#home');
     expect(screen.getByRole('link', { name: 'Perfil' })).toHaveAttribute('href', '#profile');

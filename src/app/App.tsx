@@ -124,9 +124,10 @@ export function App({ content: providedContent }: AppProps = {}) {
         <div className={styles.heroContent} data-testid="hero-content">
           <p className={styles.eyebrow}>Portafolio personal</p>
           <h1 className={styles.title} id="portfolio-title">
-            {content.title}
+            {content.profile.displayName}
           </h1>
-          <p className={styles.description}>{content.description}</p>
+          <p className={styles.heroRole}>{content.profile.professionalTitle}</p>
+          <p className={styles.description}>{content.profile.summary}</p>
           <span aria-hidden="true" className={styles.accentRule} />
         </div>
         <div className={styles.visualColumn} data-testid="hero-visual-column">

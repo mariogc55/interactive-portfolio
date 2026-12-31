@@ -13,7 +13,7 @@ test('keeps the application mounted after prolonged activity lifecycle', async (
 
   expect(pageErrors).toEqual([]);
   await expect(page.locator('#root')).not.toBeEmpty();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Interactive Portfolio');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mario Guerrero');
   await expect(page.getByTestId('geometric-scene')).toHaveAttribute(
     'data-animation-state',
     'playing',

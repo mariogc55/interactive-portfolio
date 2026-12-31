@@ -19,9 +19,7 @@ test('loads the application at the GitHub Pages base path', async ({ page }) => 
 
   await expect(page).toHaveTitle('Interactive Portfolio');
   await expect(page.getByRole('main')).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: 'Interactive Portfolio', level: 1 }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mario Guerrero', level: 1 })).toBeVisible();
   expect(consoleErrors).toEqual([]);
   expect(failedRequests).toEqual([]);
 });

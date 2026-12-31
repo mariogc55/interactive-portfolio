@@ -145,6 +145,18 @@ integración en `src/components/graphics/GeometricScene.tsx`; pruebas en
 
 ### Evidencia RF-019
 
+### Actualización RF-023
+
+La sección Inicio usa el nombre, rol y resumen autorizados del propietario, conserva la
+composición geométrica aprobada e integra la escena existente. Validación: 118 pruebas
+Vitest y Quality checks del PR #30 en SUCCESS.
+
+### Evidencia RF-023
+
+Estado: En revisión. Inicio usa el contenido autorizado y la escena existente en `src/app/App.tsx`,
+`src/app/App.module.css` y `src/components/graphics/GeometricScene.tsx`; las pruebas cubren
+contenido, identidad visual, canvas, responsive, navegación y fallback existente.
+
 Estado: En revisión. Implementación en `src/core/scroll/scroll-animation-model.ts`,
 `src/infrastructure/scroll/scroll-animation-controller.ts` e integración en `AppShell`;
 pruebas en `tests/unit/scroll-animation.test.ts`, `tests/e2e/navigation.spec.ts` y
