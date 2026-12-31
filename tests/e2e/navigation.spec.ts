@@ -22,6 +22,7 @@ test('supports direct section links, reloads, and keyboard access', async ({ pag
   await page.goto('./#projects', { waitUntil: 'networkidle' });
 
   await expect(page.getByRole('region', { name: 'Proyectos' })).toBeVisible();
+  await expect(page.getByTestId('geometric-fallback')).toHaveCSS('opacity', '0');
   await expect(page.getByRole('link', { name: 'Proyectos' })).toHaveAttribute(
     'aria-current',
     'page',

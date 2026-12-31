@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { EventBus } from '../core/events/event-bus';
 import type { PortfolioEventMap } from '../core/events/event-types';
-import { Navigation } from './navigation/Navigation';
+import { getInitialSection, Navigation } from './navigation/Navigation';
 import styles from './AppShell.module.css';
 
 type AppShellProps = {
@@ -24,8 +24,16 @@ export function AppShell({
 }: AppShellProps) {
   const localEventBus = useRef(new EventBus<PortfolioEventMap>()).current;
   const eventBus = providedEventBus ?? localEventBus;
+  const [homeSectionActive, setHomeSectionActive] = useState(() => getInitialSection() === 'home');
 
   useEffect(() => () => eventBus.clear(), [eventBus]);
+  useEffect(
+    () =>
+      eventBus.subscribe('navigation.section-confirmed', ({ sectionId }) => {
+        setHomeSectionActive(sectionId === 'home');
+      }),
+    [eventBus],
+  );
 
   return (
     <div className={styles.shell}>
@@ -40,7 +48,8 @@ export function AppShell({
       />
       <div
         aria-hidden="true"
-        className={`${styles.marker} ${graphicReady ? styles.markerHidden : ''}`}
+        className={`${styles.marker} ${graphicReady || !homeSectionActive ? styles.markerHidden : ''}`}
+        data-testid="geometric-fallback"
       />
       <main className={styles.content} id="main-content">
         {children}
