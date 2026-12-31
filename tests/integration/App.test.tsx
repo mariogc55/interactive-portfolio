@@ -44,6 +44,8 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Proyectos' })).toHaveAttribute('href', '#projects');
     expect(screen.queryByRole('link', { name: 'Contacto' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Perfil' })).toBeInTheDocument();
+    expect(screen.getByText('Áreas de interés')).toBeVisible();
+    expect(screen.getAllByText('Retrieval-Augmented Generation (RAG)')[0]).toBeVisible();
     expect(screen.getByRole('region', { name: 'Habilidades' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument();
   });

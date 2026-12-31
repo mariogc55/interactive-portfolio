@@ -1,6 +1,6 @@
 .character {
-  width: min(100%, 24rem);
-  height: 17rem;
+  width: min(100%, 25rem);
+  height: 19rem;
   min-height: 0;
   outline: none;
   touch-action: none;
@@ -20,7 +20,7 @@
 
 @media (max-width: 48rem) {
   .character {
-    width: min(100%, 21rem);
-    height: 15rem;
+    width: min(100%, 22rem);
+    height: 16rem;
   }
 }

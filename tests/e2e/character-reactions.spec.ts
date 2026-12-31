@@ -5,6 +5,8 @@ test('integrates a reactive geometric character in Profile', async ({ page }, te
   const character = page.getByRole('img', { name: /Personaje geométrico interactivo/ });
   const profile = page.getByRole('region', { name: 'Perfil' });
   const skills = page.getByRole('region', { name: 'Habilidades' });
+  await expect(profile).toContainText('Áreas de interés');
+  await expect(profile).toContainText('Inteligencia artificial');
   await character.scrollIntoViewIfNeeded();
   await expect(character).toBeVisible();
   await expect(character.locator('canvas')).toHaveCount(1);

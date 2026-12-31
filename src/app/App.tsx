@@ -153,8 +153,23 @@ export function App({ content: providedContent }: AppProps = {}) {
             {content.profile.professionalTitle}
           </h2>
           <p className={styles.description}>{content.profile.summary}</p>
+          {content.profile.interests && content.profile.interests.length > 0 ? (
+            <div aria-labelledby="profile-interests-label" className={styles.profileInterests}>
+              <p className={styles.interestsLabel} id="profile-interests-label">
+                Áreas de interés
+              </p>
+              <ul className={styles.interestList}>
+                {content.profile.interests.map((interest) => (
+                  <li key={interest}>{interest}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
-        <InteractiveCharacter eventBus={eventBus} />
+        <div className={styles.profileCharacterPanel}>
+          <p className={styles.characterCaption}>Entidad modular / respuesta interactiva</p>
+          <InteractiveCharacter eventBus={eventBus} />
+        </div>
       </section>
       <section aria-labelledby="skills-label" className={styles.section} id="skills">
         <p className={styles.sectionLabel} id="skills-label">

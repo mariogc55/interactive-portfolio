@@ -8,6 +8,11 @@ export const siteContent: SiteContent = {
     id: 'profile',
     displayName: 'Mario Guerrero',
     professionalTitle: 'Frontend Developer',
+    interests: [
+      'Desarrollo de software',
+      'Inteligencia artificial',
+      'Retrieval-Augmented Generation (RAG)',
+    ],
     summary:
       'Estudiante de Ingeniería de Sistemas en la Universidad Santiago de Cali, con interés en desarrollo de software, inteligencia artificial y Retrieval-Augmented Generation (RAG).',
   },
