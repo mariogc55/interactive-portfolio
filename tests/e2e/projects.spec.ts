@@ -22,6 +22,8 @@ test('presents projects, filters by category and expands verified details', asyn
 
   await projects.getByRole('button', { name: 'Todos los proyectos' }).click();
   await expect(projects.getByTestId('project-card')).toHaveCount(6);
+  const inventoryCard = projects.getByTestId('project-card').filter({ hasText: 'Inventory Taker' });
+  await inventoryCard.getByRole('button', { name: 'Ver detalles' }).click();
   await expect(
     projects.getByRole('link', { name: 'Repositorio de Inventory Taker' }),
   ).toHaveAttribute('href', 'https://github.com/mariogc55/inventory-taker');
