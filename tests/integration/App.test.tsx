@@ -47,6 +47,10 @@ describe('App', () => {
     expect(screen.getByText('Áreas de interés')).toBeVisible();
     expect(screen.getAllByText('Retrieval-Augmented Generation (RAG)')[0]).toBeVisible();
     expect(screen.getByRole('region', { name: 'Habilidades' })).toBeInTheDocument();
+    expect(screen.getByTestId('skills-section')).toBeInTheDocument();
+    expect(screen.getAllByTestId('skill-category-card')).toHaveLength(5);
+    expect(screen.getByTestId('active-skill-category')).toHaveTextContent('Fundamentos');
+    expect(screen.getByText('Python')).toBeVisible();
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument();
   });
 
