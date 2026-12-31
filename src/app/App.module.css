@@ -23,7 +23,12 @@
   min-height: clamp(24rem, 50vh, 42rem);
   padding: var(--section-space) 0;
   scroll-margin-top: 8rem;
-  transform: translate3d(0, var(--scene-transition-y, 0px), 0);
+  opacity: var(--scroll-opacity, 1);
+  transform: translate3d(
+    0,
+    calc(var(--scene-transition-y, 0px) + var(--scroll-translate-y, 0px)),
+    0
+  );
 }
 
 .profileSection {
