@@ -1,6 +1,6 @@
 .character {
-  width: min(100%, 20rem);
-  height: 14rem;
+  width: min(100%, 24rem);
+  height: 17rem;
   min-height: 0;
   outline: none;
   touch-action: none;
@@ -16,4 +16,11 @@
 .character:focus-visible {
   outline: var(--border-width) solid var(--color-accent);
   outline-offset: var(--space-1);
+}
+
+@media (max-width: 48rem) {
+  .character {
+    width: min(100%, 21rem);
+    height: 15rem;
+  }
 }

@@ -147,7 +147,7 @@ export function App({ content: providedContent }: AppProps = {}) {
           </h2>
           <p className={styles.description}>{content.profile.summary}</p>
         </div>
-        <InteractiveCharacter />
+        <InteractiveCharacter eventBus={eventBus} />
       </section>
       <section aria-labelledby="skills-label" className={styles.section} id="skills">
         <p className={styles.sectionLabel} id="skills-label">

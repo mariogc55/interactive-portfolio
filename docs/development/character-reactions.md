@@ -18,11 +18,13 @@ estado idle sin dejar transformaciones persistentes.
 
 ## Integración real
 
-Perfil contiene un personaje geométrico original opt-in dentro de un renderer PixiJS existente. El
-personaje tiene cuerpo, cabeza, ojo y brazo. Pointer move alimenta el objetivo del tracker; pointer
-down dispara saludo para mouse o curiosidad para touch; Enter/Espacio dispara curiosidad. La
-interacción usa el elemento del personaje y libera listeners, RAF, tracker, reactions, personaje y
-renderer al desmontar.
+Perfil contiene una entidad geométrica modular opt-in dentro de un renderer PixiJS existente. Su
+cuerpo octogonal oscuro contiene un núcleo naranja, un sensor lineal naranja y dos módulos
+triangulares. Pointer move alimenta el objetivo del tracker; pointer down dispara saludo para mouse
+o curiosidad para touch; Enter/Espacio dispara curiosidad. Las reacciones reorganizan la silueta,
+expanden el núcleo, rotan el cuerpo y desplazan los módulos antes de recuperar las transformaciones
+base. Las interacciones intencionales publican el evento existente `cursor.click`, por lo que el
+efecto RF-004 continúa controlado por el único interruptor global de audio.
 
 El audio RF-004 permanece controlado por el botón global y no se reproduce automáticamente por el
 personaje. Inicio y su emblema no fueron modificados. RF-015 no se implementa: el personaje solo

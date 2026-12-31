@@ -3,8 +3,17 @@ import { useEffect, useRef } from 'react';
 import { CharacterBuilder } from '../../core/characters/character-builder';
 import { CharacterReactionController } from '../../core/characters/character-reactions';
 import { CharacterTrackingMachine } from '../../core/characters/character-tracking';
+import type { EventBus } from '../../core/events/event-bus';
+import type { PortfolioEventMap } from '../../core/events/event-types';
+import type { CursorInteractionState } from '../../core/interaction/cursor-types';
 import { PixiGraphicsRenderer } from '../../infrastructure/graphics/pixi/pixi-graphics-renderer';
 import styles from './InteractiveCharacter.module.css';
+
+const ORANGE = 0xff7900;
+const DARK_ORANGE = 0x9a3f00;
+const BLACK = 0x000000;
+
+export type InteractiveCharacterProps = { readonly eventBus?: EventBus<PortfolioEventMap> };
 
 const definition = {
   id: 'rf014-profile-character',
@@ -13,34 +22,49 @@ const definition = {
     id: 'body',
     geometry: {
       kind: 'inline' as const,
-      geometry: circle('body-geometry', 34, 0xff7900),
+      geometry: polygon('body-geometry', 8, 50, DARK_ORANGE, 0.12),
     },
     transform: { x: 160, y: 112 },
     children: [
       {
-        id: 'head',
-        geometry: { kind: 'inline' as const, geometry: circle('head-geometry', 20, 0xf5f5f5) },
-        transform: { x: 0, y: -30 },
-      },
-      {
-        id: 'eye',
-        geometry: { kind: 'inline' as const, geometry: circle('eye-geometry', 5, 0x000000) },
-        transform: { x: 12, y: -32 },
-      },
-      {
-        id: 'arm',
+        id: 'core',
         geometry: {
           kind: 'inline' as const,
-          geometry: rectangle('arm-geometry', 48, 9, 0xff7900),
+          geometry: polygon('core-geometry', 4, 25, ORANGE, 0.22),
         },
-        transform: { x: 34, y: 10 },
-        pivot: { x: 24, y: 0 },
+        transform: { x: 0, y: 0, rotation: Math.PI / 4 },
+      },
+      {
+        id: 'sensor',
+        geometry: {
+          kind: 'inline' as const,
+          geometry: line('sensor-geometry', -11, 0, 11, 0, ORANGE),
+        },
+        transform: { x: 0, y: 0 },
+      },
+      {
+        id: 'module-a',
+        geometry: { kind: 'inline' as const, geometry: triangle('module-a-geometry', ORANGE) },
+        transform: { x: -48, y: -34, rotation: -0.35, scaleX: 0.72, scaleY: 0.72 },
+      },
+      {
+        id: 'module-b',
+        geometry: { kind: 'inline' as const, geometry: triangle('module-b-geometry', ORANGE) },
+        transform: { x: 48, y: 34, rotation: Math.PI + 0.35, scaleX: 0.72, scaleY: 0.72 },
+      },
+      {
+        id: 'negative-core',
+        geometry: {
+          kind: 'inline' as const,
+          geometry: polygon('negative-core-geometry', 4, 12, BLACK, 0.95),
+        },
+        transform: { x: 0, y: 0, rotation: Math.PI / 4 },
       },
     ],
   },
 } as const;
 
-export function InteractiveCharacter() {
+export function InteractiveCharacter({ eventBus }: InteractiveCharacterProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,46 +87,86 @@ export function InteractiveCharacter() {
     const tracking = new CharacterTrackingMachine(character, {
       origin: () => character.getPartSnapshot('body').transform,
       target: { getPosition: () => targetPosition },
-      bindings: [{ partId: 'eye', kind: 'rotation', maxRotation: 0.65 }],
+      bindings: [{ partId: 'sensor', kind: 'rotation', maxRotation: 0.65 }],
       smoothingMs: 90,
     });
     const reactions = new CharacterReactionController(character, [
       {
         kind: 'salute',
-        durationMs: 650,
+        durationMs: 720,
         priority: 2,
         cooldownMs: 350,
-        onUpdate: ({ character: current, elapsedMs }) =>
-          current.setPartTransform('arm', { rotation: Math.sin(elapsedMs / 70) * 0.65 }),
+        onUpdate: ({ character: current, elapsedMs }) => {
+          const wave = Math.sin(elapsedMs / 72) * 0.45;
+          current.setPartTransform('module-a', {
+            rotation: -0.35 + wave,
+            scaleX: 0.82,
+            scaleY: 0.82,
+          });
+          current.setPartTransform('body', { rotation: wave * 0.18 });
+        },
+        onExit: ({ character: current }) => {
+          current.setPartTransform('module-a', { rotation: -0.35, scaleX: 0.72, scaleY: 0.72 });
+          current.setPartTransform('body', { rotation: 0 });
+        },
       },
       {
         kind: 'surprise',
-        durationMs: 450,
+        durationMs: 520,
         priority: 3,
         cooldownMs: 500,
         onUpdate: ({ character: current, elapsedMs }) => {
-          const scale = 1 + Math.sin(Math.min(elapsedMs / 450, 1) * Math.PI) * 0.18;
-          current.setPartTransform('body', { scaleX: scale, scaleY: scale });
+          const pulse = Math.sin(Math.min(elapsedMs / 520, 1) * Math.PI);
+          const scale = 1 + pulse * 0.16;
+          current.setPartTransform('body', {
+            scaleX: scale,
+            scaleY: scale,
+            rotation: pulse * 0.08,
+          });
+          current.setPartTransform('core', { scaleX: 1 + pulse * 0.22, scaleY: 1 + pulse * 0.22 });
+          current.setPartTransform('module-a', { x: -48 - pulse * 10, y: -34 - pulse * 8 });
+          current.setPartTransform('module-b', { x: 48 + pulse * 10, y: 34 + pulse * 8 });
         },
-        onExit: ({ character: current }) =>
-          current.setPartTransform('body', { scaleX: 1, scaleY: 1 }),
+        onExit: ({ character: current }) => {
+          current.setPartTransform('body', { scaleX: 1, scaleY: 1, rotation: 0 });
+          current.setPartTransform('core', { scaleX: 1, scaleY: 1 });
+          current.setPartTransform('module-a', { x: -48, y: -34 });
+          current.setPartTransform('module-b', { x: 48, y: 34 });
+        },
       },
       {
         kind: 'evasion',
-        durationMs: 500,
+        durationMs: 580,
         priority: 3,
         cooldownMs: 500,
-        onEnter: ({ character: current }) => current.setPartTransform('body', { x: 148 }),
-        onExit: ({ character: current }) => current.setPartTransform('body', { x: 160 }),
+        onUpdate: ({ character: current, elapsedMs }) => {
+          const progress = Math.sin(Math.min(elapsedMs / 580, 1) * Math.PI);
+          current.setPartTransform('body', { x: 160 - progress * 24, rotation: -progress * 0.18 });
+          current.setPartTransform('core', { rotation: Math.PI / 4 + progress * 0.5 });
+        },
+        onExit: ({ character: current }) => {
+          current.setPartTransform('body', { x: 160, rotation: 0 });
+          current.setPartTransform('core', { rotation: Math.PI / 4 });
+        },
       },
       {
         kind: 'curiosity',
-        durationMs: 800,
+        durationMs: 840,
         priority: 1,
         cooldownMs: 250,
-        onUpdate: ({ character: current, elapsedMs }) =>
-          current.setPartTransform('head', { rotation: Math.sin(elapsedMs / 160) * 0.12 }),
-        onExit: ({ character: current }) => current.setPartTransform('head', { rotation: 0 }),
+        onUpdate: ({ character: current, elapsedMs }) => {
+          const sway = Math.sin(elapsedMs / 150) * 0.16;
+          current.setPartTransform('body', { rotation: sway });
+          current.setPartTransform('core', { rotation: Math.PI / 4 + sway * 2 });
+          current.setPartTransform('module-a', { rotation: -0.35 - sway });
+          current.setPartTransform('module-b', { rotation: Math.PI + 0.35 + sway });
+        },
+        onExit: ({ character: current }) => {
+          current.setPartTransform('body', { rotation: 0 });
+          current.setPartTransform('core', { rotation: Math.PI / 4 });
+          current.setPartTransform('module-a', { rotation: -0.35 });
+          current.setPartTransform('module-b', { rotation: Math.PI + 0.35 });
+        },
       },
     ]);
 
@@ -140,15 +204,21 @@ export function InteractiveCharacter() {
       settlingFrames = 18;
       startLoop();
     };
+    const publishInteraction = (event?: PointerEvent): void => {
+      eventBus?.publish('cursor.click', createCharacterInteractionState(event));
+    };
     const reactToPointer = (event: PointerEvent): void => {
       setTargetFromPointer(event);
-      reactions.trigger(event.pointerType === 'touch' ? 'curiosity' : 'salute');
+      if (reactions.trigger(event.pointerType === 'touch' ? 'curiosity' : 'salute'))
+        publishInteraction(event);
+      if (reducedMotion) renderer.render([character.getRenderable()]);
       startLoop();
     };
     const reactToKeyboard = (event: KeyboardEvent): void => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
-      reactions.trigger('curiosity');
+      if (reactions.trigger('curiosity')) publishInteraction();
+      if (reducedMotion) renderer.render([character.getRenderable()]);
       startLoop();
     };
 
@@ -156,7 +226,6 @@ export function InteractiveCharacter() {
     container.addEventListener('pointerleave', clearTarget);
     container.addEventListener('pointerdown', reactToPointer);
     container.addEventListener('keydown', reactToKeyboard);
-
     const mount = async (): Promise<void> => {
       try {
         await renderer.mount(container, [character.getRenderable()]);
@@ -184,7 +253,7 @@ export function InteractiveCharacter() {
       character.destroy();
       renderer.destroy();
     };
-  }, []);
+  }, [eventBus]);
 
   return (
     <div
@@ -198,23 +267,65 @@ export function InteractiveCharacter() {
   );
 }
 
-function circle(id: string, radius: number, fill: number) {
+function polygon(id: string, sides: number, radius: number, fill: number, fillOpacity = 0) {
   return {
     id,
-    kind: 'circle' as const,
+    kind: 'polygon' as const,
+    sides,
     radius,
     transform: { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 },
-    style: { fill, stroke: fill, strokeWidth: 2, opacity: 1, visible: true },
+    style: { fill, fillOpacity, stroke: fill, strokeWidth: 2, opacity: 1, visible: true },
   };
 }
 
-function rectangle(id: string, width: number, height: number, fill: number) {
+function triangle(id: string, fill: number) {
   return {
     id,
-    kind: 'rectangle' as const,
-    width,
-    height,
+    kind: 'triangle' as const,
+    vertices: [
+      { x: 0, y: -18 },
+      { x: 12, y: 10 },
+      { x: -12, y: 10 },
+    ] as const,
     transform: { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 },
-    style: { fill, stroke: fill, strokeWidth: 2, opacity: 1, visible: true },
+    style: { fill, fillOpacity: 0.18, stroke: fill, strokeWidth: 2, opacity: 1, visible: true },
+  };
+}
+
+function line(
+  id: string,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+  stroke: number,
+) {
+  return {
+    id,
+    kind: 'line' as const,
+    start: { x: startX, y: startY },
+    end: { x: endX, y: endY },
+    transform: { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 },
+    style: { fill: stroke, stroke, strokeWidth: 5, opacity: 1, visible: true },
+  };
+}
+
+function createCharacterInteractionState(event?: PointerEvent): CursorInteractionState {
+  return {
+    availability: 'available' as const,
+    activity: 'idle' as const,
+    inside: true,
+    velocity: { x: 0, y: 0 },
+    direction: { x: 0, y: 0 },
+    speed: 0,
+    buttons: event?.buttons ?? 1,
+    pointerType:
+      event?.pointerType === 'mouse' ||
+      event?.pointerType === 'touch' ||
+      event?.pointerType === 'pen'
+        ? event.pointerType
+        : ('unknown' as const),
+    contact: 'none' as const,
+    timestamp: performance.now(),
   };
 }
