@@ -94,3 +94,32 @@ test('does not flash the geometric fallback during a smooth transition away from
   expect(opacities.every((opacity) => opacity === '0')).toBe(true);
   await expect(page).toHaveURL(/#profile$/);
 });
+
+test('animates a brief scene entrance and restores the base transform', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-390x844', 'Transition sampling runs once.');
+  await page.goto('./#home', { waitUntil: 'networkidle' });
+  await expect(page.getByTestId('geometric-scene').locator('canvas')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Perfil' }).click();
+
+  const values = await page.evaluate(async () => {
+    const section = document.getElementById('profile');
+    const samples: string[] = [];
+    for (let index = 0; index < 20; index += 1) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      samples.push(section?.style.getPropertyValue('--scene-transition-y') ?? '');
+    }
+    return samples;
+  });
+
+  expect(values.some((value) => value !== '' && value !== '0px')).toBe(true);
+  await expect(page).toHaveURL(/#profile$/);
+  await expect
+    .poll(() =>
+      page
+        .locator('#profile')
+        .evaluate((element) => element.style.getPropertyValue('--scene-transition-y')),
+    )
+    .toBe('0px');
+});

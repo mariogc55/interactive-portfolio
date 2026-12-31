@@ -4,10 +4,12 @@ import type { PortfolioEventMap } from '../../core/events/event-types';
 import type { ActivityVisibilityManager } from '../../core/activity/activity-visibility-manager';
 import type { GraphicsQualityManager } from '../../core/graphics-quality/graphics-quality-manager';
 import { getContinuousRotationEnd } from '../../core/animation/continuous-rotation';
+import type { AnimationTarget } from '../../core/animation/types';
 import { ParticleSystem } from '../../core/particles/particle-system';
 import { CursorInteractionModel } from '../../core/interaction/cursor-interaction-model';
 import type { CursorInteractionState } from '../../core/interaction/cursor-types';
 import { SceneManager } from '../../core/scenes/scene-manager';
+import { SceneTransitionController } from '../../core/scenes/scene-transition-controller';
 import { GsapAnimationAdapter } from '../../infrastructure/animation/gsap/gsap-animation-adapter';
 import { GraphicalResourceRegistry } from '../../core/resources/resource-registry';
 import { graphicalResourceCatalog } from '../../core/resources/graphical-resource-catalog';
@@ -44,6 +46,15 @@ export function GeometricScene({
     }
 
     const manager = new SceneManager();
+    let hasSceneActivated = false;
+    const transitionController = new SceneTransitionController({
+      adapter: new GsapAnimationAdapter(),
+      getTarget: (sceneId) => createSectionTransitionTarget(document.getElementById(sceneId)),
+      getTargets: () =>
+        ['home', 'profile', 'skills', 'projects']
+          .map((sectionId) => createSectionTransitionTarget(document.getElementById(sectionId)))
+          .filter((target): target is NonNullable<typeof target> => Boolean(target)),
+    });
     manager.register({
       id: 'home',
       create: () =>
@@ -77,10 +88,23 @@ export function GeometricScene({
         if (sectionId !== 'home') {
           animationControlRef.current = undefined;
         }
-        void manager.activate(sectionId).catch(() => {
-          onRendererReady(false);
-          if (sectionId === 'home') onRendererStatus?.('failed');
-        });
+        if (hasSceneActivated || manager.activeSceneId !== undefined) {
+          void transitionController.transition(sectionId, {
+            reducedMotion:
+              activityManager?.currentState.reducedMotion ??
+              window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ??
+              false,
+          });
+        }
+        void manager
+          .activate(sectionId)
+          .then(() => {
+            hasSceneActivated = true;
+          })
+          .catch(() => {
+            onRendererReady(false);
+            if (sectionId === 'home') onRendererStatus?.('failed');
+          });
       },
     );
     const unsubscribeActivity = eventBus?.subscribe('activity.state-changed', (state) => {
@@ -100,10 +124,15 @@ export function GeometricScene({
     qualityManager?.setSceneAvailable(getInitialSection() === 'home');
     const initialSection = getInitialSection();
     onRendererStatus?.(initialSection === 'home' ? 'initializing' : 'suspended');
-    void manager.activate(initialSection).catch(() => {
-      onRendererReady(false);
-      if (initialSection === 'home') onRendererStatus?.('failed');
-    });
+    void manager
+      .activate(initialSection)
+      .then(() => {
+        hasSceneActivated = true;
+      })
+      .catch(() => {
+        onRendererReady(false);
+        if (initialSection === 'home') onRendererStatus?.('failed');
+      });
 
     return () => {
       unsubscribeNavigation?.();
@@ -113,6 +142,7 @@ export function GeometricScene({
       }
       qualityManager?.setSceneAvailable(false);
       animationControlRef.current = undefined;
+      transitionController.destroy();
       onRendererReady(false);
       void manager.dispose();
     };
@@ -389,3 +419,37 @@ type AnimationControl = {
   readonly pause: () => void;
   readonly resume: () => void;
 };
+
+function createSectionTransitionTarget(element: HTMLElement | null): AnimationTarget | undefined {
+  if (!element) return undefined;
+  return {
+    get x() {
+      return 0;
+    },
+    set x(_value: number) {},
+    get y() {
+      return Number.parseFloat(element.style.getPropertyValue('--scene-transition-y')) || 0;
+    },
+    set y(value: number) {
+      element.style.setProperty('--scene-transition-y', `${value}px`);
+    },
+    get rotation() {
+      return 0;
+    },
+    set rotation(_value: number) {},
+    get scaleX() {
+      return 1;
+    },
+    set scaleX(_value: number) {},
+    get scaleY() {
+      return 1;
+    },
+    set scaleY(_value: number) {},
+    get alpha() {
+      return Number.parseFloat(element.style.opacity) || 1;
+    },
+    set alpha(value: number) {
+      element.style.opacity = String(value);
+    },
+  };
+}
