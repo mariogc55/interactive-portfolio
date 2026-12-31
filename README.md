@@ -153,3 +153,7 @@ La arquitectura de seguimiento está documentada en [`character-tracking.md`](./
 ## Sistema de audio RF-004
 
 La arquitectura de audio está documentada en [`audio-system.md`](./docs/development/audio-system.md). Usa un núcleo tipado y un adaptador Web Audio API, requiere desbloqueo explícito por interacción del visitante, separa volúmenes de música/efectos, limita concurrencia y libera todos los recursos. La aplicación real integra un efecto breve al click intencional del emblema y un control accesible discreto de activar/silenciar, sin audio automático ni música de fondo.
+
+## Reacciones de personajes RF-014
+
+La arquitectura está documentada en [`character-reactions.md`](./docs/development/character-reactions.md). Perfil integra un personaje geométrico original que reutiliza construcción, comportamiento, seguimiento y reacciones ante pointer/touch/teclado, sin modificar el emblema de Inicio ni implementar autonomía RF-015.
