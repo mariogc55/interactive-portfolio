@@ -2,22 +2,17 @@ import { useState } from 'react';
 import type { SkillContent } from '../../content/models';
 import styles from './SkillsSection.module.css';
 
-type SkillsSectionProps = {
-  readonly skills: readonly SkillContent[];
-};
-
+type SkillsSectionProps = { readonly skills: readonly SkillContent[] };
 type SkillCategory = {
   readonly id: string;
   readonly name: string;
   readonly skills: readonly SkillContent[];
 };
-
 const SHAPES = ['diamond', 'ring', 'grid', 'hexagon', 'signal'] as const;
 
 export function SkillsSection({ skills }: SkillsSectionProps) {
   const categories = groupSkills(skills);
-  const [activeCategoryId, setActiveCategoryId] = useState(categories[0]?.id ?? '');
-  const activeCategory = categories.find((category) => category.id === activeCategoryId);
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
 
   return (
     <section
@@ -34,25 +29,28 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
           Tecnologías y áreas de interés
         </h2>
         <p className={styles.introduction}>
-          Explora las categorías registradas y sus tecnologías asociadas.
+          Selecciona una categoría para concentrar la lectura; vuelve a activarla para mostrar
+          todas.
         </p>
       </div>
 
       <ul aria-label="Categorías de habilidades" className={styles.categoryGrid}>
         {categories.map((category, index) => {
-          const isActive = category.id === activeCategoryId;
+          const isActive = activeCategoryId === category.id;
+          const isFiltered = activeCategoryId !== null && !isActive;
           return (
             <li
-              className={`${styles.categoryCard} ${isActive ? styles.categoryCardActive : ''}`}
+              className={`${styles.categoryCard} ${isActive ? styles.categoryCardActive : ''} ${isFiltered ? styles.categoryCardFiltered : ''}`}
               data-category={category.name}
               data-testid="skill-category-card"
               key={category.id}
             >
               <button
                 aria-controls={`${category.id}-skills`}
+                aria-label={`Filtrar por ${category.name}`}
                 aria-pressed={isActive}
                 className={styles.categoryButton}
-                onClick={() => setActiveCategoryId(category.id)}
+                onClick={() => setActiveCategoryId(isActive ? null : category.id)}
                 type="button"
               >
                 <span
@@ -60,35 +58,17 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
                   className={styles.categoryMark}
                   data-shape={SHAPES[index % SHAPES.length]}
                 />
-                <span className={styles.categoryHeading}>
-                  <span className={styles.categoryName}>{category.name}</span>
-                  <span className={styles.categoryCount}>
-                    {category.skills.length}{' '}
-                    {category.skills.length === 1 ? 'registro' : 'registros'}
-                  </span>
-                </span>
-                <span aria-hidden="true" className={styles.categoryArrow}>
-                  ↗
-                </span>
+                <span className={styles.categoryName}>{category.name}</span>
               </button>
-              <ul className={styles.skillList} id={`${category.id}-skills`}>
+              <ul className={styles.skillList} hidden={isFiltered} id={`${category.id}-skills`}>
                 {category.skills.map((skill) => (
-                  <li key={skill.id}>
-                    <span aria-hidden="true" className={styles.skillMarker} />
-                    <span>{skill.name}</span>
-                  </li>
+                  <li key={skill.id}>{skill.name}</li>
                 ))}
               </ul>
             </li>
           );
         })}
       </ul>
-
-      {activeCategory ? (
-        <p aria-live="polite" className={styles.activeSummary} data-testid="active-skill-category">
-          Categoría seleccionada: <strong>{activeCategory.name}</strong>
-        </p>
-      ) : null}
     </section>
   );
 }

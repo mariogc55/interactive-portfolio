@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('organizes every registered skill and supports keyboard category selection', async ({
+test('organizes every registered skill and supports keyboard category filtering', async ({
   page,
 }) => {
   await page.goto('./#skills', { waitUntil: 'networkidle' });
@@ -12,12 +12,15 @@ test('organizes every registered skill and supports keyboard category selection'
   await expect(skills).toContainText('PostgreSQL');
   await expect(skills).toContainText('Retrieval-Augmented Generation (RAG)');
 
-  const frameworks = skills.getByRole('button', { name: /Frameworks y herramientas/ });
+  const frameworks = skills.getByRole('button', {
+    name: 'Filtrar por Frameworks y herramientas',
+  });
   await frameworks.focus();
   await page.keyboard.press('Enter');
   await expect(frameworks).toHaveAttribute('aria-pressed', 'true');
-  await expect(skills.getByTestId('active-skill-category')).toContainText(
-    'Frameworks y herramientas',
-  );
+  await expect(skills.getByText('Vue')).toBeVisible();
+  await expect(skills.getByText('Python')).toBeHidden();
+  await page.keyboard.press('Space');
+  await expect(skills.getByText('Python')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Perfil' })).toBeVisible();
 });

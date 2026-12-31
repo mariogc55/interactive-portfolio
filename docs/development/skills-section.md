@@ -6,18 +6,42 @@ aparecen en la fuente; no se añaden niveles, porcentajes, certificaciones ni co
 
 ## Composición
 
-`SkillsSection` presenta una cuadrícula responsive de categorías. Cada tarjeta mantiene la lista
-completa de habilidades visible y usa una marca geométrica CSS diferenciada (rombo, anillo,
-retícula, hexágono o señal) con los colores naranja y naranja oscuro. La composición no crea
-canvas, renderer, personaje ni loop adicional.
+`SkillsSection` presenta una cuadrícula responsive de categorías. Cada tarjeta usa una marca
+geométrica CSS diferenciada (rombo, anillo, retícula, hexágono o señal) con los colores naranja y
+naranja oscuro. Las listas se distribuyen en dos columnas en escritorio y una en pantallas
+estrechas para reducir espacio vertical sin cambiar el contenido.
+
+La selección de categoría es un filtro real: concentra la lista elegida y permite restaurar todas
+las categorías al volver a activar el mismo botón. No se crean canvas, renderer, personaje ni loop
+adicional.
 
 ## Interacción y accesibilidad
 
-Cada categoría es un botón HTML con `aria-pressed` y foco visible. Al activarlo mediante clic,
-touch, Enter o Space, se resalta reversiblemente la tarjeta y se actualiza el resumen de categoría
-seleccionada; ninguna habilidad desaparece. Las transiciones CSS se desactivan con
+Cada categoría es un botón HTML con `aria-pressed`, `aria-controls` y foco visible. Al activarlo
+mediante clic, touch, Enter o Space, filtra de forma reversible las listas; al activarlo de nuevo
+se restauran todas. Las tecnologías no se eliminan del contenido autorizado ni se añaden
+contadores, flechas o resúmenes redundantes. Las transiciones CSS se desactivan con
 `prefers-reduced-motion`. No se reproduce audio por hover, scroll o autonomía; el audio global
 existente sigue controlado únicamente por su interruptor RF-004.
+
+## Conteos verificados
+
+`siteContent.skills` contiene 20 registros únicos en cinco categorías: Fundamentos (1),
+Inteligencia artificial (3), Lenguajes y marcado (7), Frameworks y herramientas (7) y Datos y
+persistencia (2). El reporte de 17 habilidades no se reproduce en el estado actual del repositorio;
+no existe una segunda fuente ni un filtro que descarte tres registros. Se conserva el inventario
+de 20 y las pruebas verifican que los identificadores sean únicos.
+
+La suite Playwright general contiene 26 casos y los ejecuta en 10 proyectos de viewport (260
+ejecuciones). El proyecto táctil añade cuatro ejecuciones de `responsive.spec.ts`, para 264
+ejecuciones en `npm run test:e2e`. Los dos fixtures reales se excluyen deliberadamente mediante
+`testIgnore: '**/fixtures/**'` y se ejecutan aparte con `npm run test:character`; por tanto, no se
+deshabilitaron pruebas necesarias, sino que se separó el entorno de fixture.
+
+Las capturas de la revisión manual se guardan en `docs/evidence-rf-025-desktop.png` y
+`docs/evidence-rf-025-mobile.png`. El navegador integrado mantuvo un viewport efectivo de
+1009 × 768 incluso al solicitar 390 × 844; la adaptación móvil se verificó adicionalmente en las
+reglas CSS y queda pendiente de una captura emulada por el runner Playwright.
 
 ## Evidencia
 
