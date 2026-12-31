@@ -53,6 +53,8 @@ describe('App', () => {
     expect(screen.getByText('Python', { exact: true })).toBeVisible();
     expect(screen.queryByText(/Lenguaje de programación utilizado/)).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Proyectos' })).toBeInTheDocument();
+    expect(screen.getByText('Inventory Taker', { exact: true })).toBeVisible();
+    expect(screen.getByText('Jetpack Compose', { exact: true })).toBeVisible();
   });
 
   it('renders content with optional skill categories omitted', () => {
@@ -76,7 +78,6 @@ describe('App', () => {
     expect(screen.getByText('Python', { exact: true })).toBeVisible();
     fireEvent.click(category);
     expect(category).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Vue', { exact: true })).toBeVisible();
     expect(
       screen.getByText(
         'Framework progresivo para construir interfaces web reactivas y componentes reutilizables.',

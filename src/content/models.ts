@@ -38,6 +38,10 @@ export type ProjectContent = {
   readonly id: ContentId;
   readonly name: string;
   readonly summary: string;
+  readonly purpose?: string;
+  readonly technologies?: readonly string[];
+  readonly category?: string;
+  readonly status?: string;
   readonly startDate?: string;
   readonly endDate?: string;
   readonly description?: string;
