@@ -15,12 +15,14 @@ import { PixiGraphicsRenderer } from '../../infrastructure/graphics/pixi/pixi-gr
 import { CursorInteractionController } from '../../infrastructure/interaction/cursor/cursor-interaction-controller';
 import { getInitialSection } from '../navigation/Navigation';
 import styles from './GeometricScene.module.css';
+import type { GraphicStatus } from '../AppShell';
 
 export type GeometricSceneProps = {
   readonly activityManager?: ActivityVisibilityManager<PortfolioEventMap>;
   readonly eventBus?: EventBus<PortfolioEventMap>;
   readonly qualityManager?: GraphicsQualityManager<PortfolioEventMap>;
   readonly onRendererReady: (ready: boolean) => void;
+  readonly onRendererStatus?: (status: GraphicStatus) => void;
 };
 
 export function GeometricScene({
@@ -28,6 +30,7 @@ export function GeometricScene({
   eventBus,
   onRendererReady,
   qualityManager,
+  onRendererStatus,
 }: GeometricSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationControlRef = useRef<AnimationControl | undefined>(undefined);
@@ -36,6 +39,7 @@ export function GeometricScene({
     const container = containerRef.current;
     if (!container) {
       onRendererReady(false);
+      onRendererStatus?.('failed');
       return;
     }
 
@@ -52,6 +56,7 @@ export function GeometricScene({
             animationControlRef.current = control;
           },
           qualityManager,
+          onRendererStatus,
         ),
     });
     for (const sectionId of ['profile', 'skills', 'projects']) {
@@ -64,6 +69,7 @@ export function GeometricScene({
     const unsubscribeNavigation = eventBus?.subscribe(
       'navigation.section-confirmed',
       ({ sectionId }) => {
+        onRendererStatus?.(sectionId === 'home' ? 'initializing' : 'suspended');
         if (!activityManager?.isDestroyed) {
           activityManager?.setSceneAvailable(sectionId === 'home');
         }
@@ -71,7 +77,10 @@ export function GeometricScene({
         if (sectionId !== 'home') {
           animationControlRef.current = undefined;
         }
-        void manager.activate(sectionId).catch(() => onRendererReady(false));
+        void manager.activate(sectionId).catch(() => {
+          onRendererReady(false);
+          if (sectionId === 'home') onRendererStatus?.('failed');
+        });
       },
     );
     const unsubscribeActivity = eventBus?.subscribe('activity.state-changed', (state) => {
@@ -89,7 +98,12 @@ export function GeometricScene({
       activityManager?.setSceneAvailable(getInitialSection() === 'home');
     }
     qualityManager?.setSceneAvailable(getInitialSection() === 'home');
-    void manager.activate(getInitialSection()).catch(() => onRendererReady(false));
+    const initialSection = getInitialSection();
+    onRendererStatus?.(initialSection === 'home' ? 'initializing' : 'suspended');
+    void manager.activate(initialSection).catch(() => {
+      onRendererReady(false);
+      if (initialSection === 'home') onRendererStatus?.('failed');
+    });
 
     return () => {
       unsubscribeNavigation?.();
@@ -102,7 +116,7 @@ export function GeometricScene({
       onRendererReady(false);
       void manager.dispose();
     };
-  }, [activityManager, eventBus, onRendererReady, qualityManager]);
+  }, [activityManager, eventBus, onRendererReady, onRendererStatus, qualityManager]);
 
   return (
     <div
@@ -121,6 +135,7 @@ function createGeometricScene(
   activityManager?: ActivityVisibilityManager<PortfolioEventMap>,
   onAnimationControl?: (control: AnimationControl | undefined) => void,
   qualityManager?: GraphicsQualityManager<PortfolioEventMap>,
+  onRendererStatus?: (status: GraphicStatus) => void,
 ) {
   const renderer = new PixiGraphicsRenderer({
     stageLayout: ({ width, height }) => {
@@ -216,6 +231,7 @@ function createGeometricScene(
       try {
         await renderer.mount(container, [instance.definition]);
         onRendererReady(true);
+        onRendererStatus?.('ready');
         const reducedMotion =
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         activityManager?.setReducedMotion(reducedMotion);
@@ -291,6 +307,7 @@ function createGeometricScene(
         cursorController.start();
       } catch (error) {
         onRendererReady(false);
+        onRendererStatus?.('failed');
         throw error;
       }
     },

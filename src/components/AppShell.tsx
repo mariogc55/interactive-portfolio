@@ -8,15 +8,19 @@ import styles from './AppShell.module.css';
 type AppShellProps = {
   children: ReactNode;
   graphicReady?: boolean;
+  graphicStatus?: GraphicStatus;
   eventBus?: EventBus<PortfolioEventMap>;
   audioEnabled?: boolean;
   audioMuted?: boolean;
   onToggleAudio?: () => void;
 };
 
+export type GraphicStatus = 'initializing' | 'ready' | 'suspended' | 'failed';
+
 export function AppShell({
   children,
   graphicReady = false,
+  graphicStatus = graphicReady ? 'ready' : 'initializing',
   eventBus: providedEventBus,
   audioEnabled = false,
   audioMuted = false,
@@ -48,7 +52,7 @@ export function AppShell({
       />
       <div
         aria-hidden="true"
-        className={`${styles.marker} ${graphicReady || !homeSectionActive ? styles.markerHidden : ''}`}
+        className={`${styles.marker} ${graphicStatus !== 'failed' || !homeSectionActive || getInitialSection() !== 'home' ? styles.markerHidden : ''}`}
         data-testid="geometric-fallback"
       />
       <main className={styles.content} id="main-content">

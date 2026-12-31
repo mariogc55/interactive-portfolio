@@ -18,7 +18,7 @@ describe('AppShell', () => {
   it('keeps the renderer fallback only on Home', () => {
     const eventBus = new EventBus<PortfolioEventMap>();
     render(
-      <AppShell eventBus={eventBus} graphicReady={false}>
+      <AppShell eventBus={eventBus} graphicStatus="failed">
         <p>Contenido de prueba</p>
       </AppShell>,
     );

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import type { GraphicStatus } from '../components/AppShell';
 import { GeometricScene } from '../components/graphics/GeometricScene';
 import { InteractiveCharacter } from '../components/characters/InteractiveCharacter';
 import type { SiteContent } from '../content/models';
@@ -23,7 +24,7 @@ export type AppProps = {
 
 export function App({ content: providedContent }: AppProps = {}) {
   const content = providedContent ?? getSiteContent();
-  const [rendererReady, setRendererReady] = useState(false);
+  const [graphicStatus, setGraphicStatus] = useState<GraphicStatus>('initializing');
   const eventBus = useRef(new EventBus<PortfolioEventMap>()).current;
   const activityManager = useRef(
     new ActivityVisibilityManager<PortfolioEventMap>({ eventBus }),
@@ -40,7 +41,11 @@ export function App({ content: providedContent }: AppProps = {}) {
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [audioMuted, setAudioMuted] = useState(false);
   const pendingDestroy = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined);
-  const handleRendererReady = useCallback((ready: boolean) => setRendererReady(ready), []);
+  const handleRendererReady = useCallback(
+    (ready: boolean) => setGraphicStatus(ready ? 'ready' : 'suspended'),
+    [],
+  );
+  const handleGraphicStatus = useCallback((status: GraphicStatus) => setGraphicStatus(status), []);
 
   useEffect(() => {
     if (pendingDestroy.current !== undefined) {
@@ -108,7 +113,7 @@ export function App({ content: providedContent }: AppProps = {}) {
       audioEnabled={audioEnabled}
       audioMuted={audioMuted}
       eventBus={eventBus}
-      graphicReady={rendererReady}
+      graphicStatus={graphicStatus}
       onToggleAudio={toggleAudio}
     >
       <section
@@ -130,6 +135,7 @@ export function App({ content: providedContent }: AppProps = {}) {
             eventBus={eventBus}
             qualityManager={qualityManager}
             onRendererReady={handleRendererReady}
+            onRendererStatus={handleGraphicStatus}
           />
         </div>
       </section>

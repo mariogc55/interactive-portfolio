@@ -46,9 +46,13 @@ describe('GeometricScene lifecycle', () => {
     mockRenderer.mount.mockClear();
     mockRenderer.destroy.mockClear();
     const onRendererReady = vi.fn();
-    const view = render(<GeometricScene onRendererReady={onRendererReady} />);
+    const onRendererStatus = vi.fn();
+    const view = render(
+      <GeometricScene onRendererReady={onRendererReady} onRendererStatus={onRendererStatus} />,
+    );
 
     await waitFor(() => expect(onRendererReady).toHaveBeenCalledWith(false));
+    expect(onRendererStatus).toHaveBeenCalledWith('failed');
     view.unmount();
     await waitFor(() => expect(mockRenderer.destroy).toHaveBeenCalledOnce());
     mockRenderer.shouldReject = false;
